@@ -32,7 +32,7 @@ FRAMES += ['login', 'inside', 'terms', 'subs']
 # travelpay — с «Путешествиями».
 FRAMES += ['stable', 'sale', 'news', 'waiting', 'help', 'travelpay', 'global', 'docs', 'next', 'data',
            'rent', 'sbp', 'howmuch', 'esim', 'usd', 'qr', 'abroad']
-CAMPAIGN_FRAMES = ['sale-10', 'ny-raffle', 'gift-purchase']
+CAMPAIGN_FRAMES = ['sale-10', 'ny-raffle', 'gift-purchase', 'sale-20', 'sale-30', 'sale-50', 'sale-generic', 'ny-steps', 'ny-reminder', 'gift-coffee', 'gift-reminder', 'gift-news']
 FRAMES += CAMPAIGN_FRAMES
 RU_ONLY = {'sbp', 'qr'}   # «Пополнит близкий» (family) Ник убрал 02.12
 LANGS = ['ru', 'en', 'es', 'pt', 'fr', 'th']   # языки воронки (backend/internal/i18n/funnel.go)

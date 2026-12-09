@@ -438,9 +438,12 @@ html:lang(th) .pan p{line-height:1.42}
 .gift-receipt .receipt-mark .ic{width:35px;height:35px}
 .holiday-snow{color:#aab7c8;opacity:.8;filter:drop-shadow(0 3px 2px #fff)}
 .holiday-ball{filter:drop-shadow(0 12px 14px rgba(30,30,60,.16))}
-.f-ny-raffle .chips,.f-gift-purchase .chips{flex-direction:column;align-items:flex-start;gap:14px;margin-top:38px}
-.f-ny-raffle .chip,.f-gift-purchase .chip{height:62px;font-size:34px}
+.f-ny-raffle .chips,.f-gift-purchase .chips,.f-ny-reminder .chips,.f-gift-coffee .chips,.f-gift-reminder .chips,.f-gift-news .chips{flex-direction:column;align-items:flex-start;gap:14px;margin-top:38px}
+.f-ny-raffle .chip,.f-gift-purchase .chip,.f-ny-reminder .chip,.f-gift-coffee .chip,.f-gift-reminder .chip,.f-gift-news .chip{height:62px;font-size:34px}
 
+.campaign-cup{position:absolute;overflow:visible;filter:drop-shadow(0 26px 24px rgba(30,30,60,.24));pointer-events:none}
+.campaign-step{position:absolute;display:grid;place-items:center;border-radius:50%;color:var(--on-acc);font-weight:700;font-size:80px;background:radial-gradient(circle at 34% 28%,var(--acc-hi),var(--acc) 62%,var(--acc-lo));box-shadow:0 0 0 8px #fff,0 24px 38px -14px var(--acc-lo)}
+.campaign-tag.word{font-size:43px}
 </style>
 <script src="texts.js"></script>
 <script src="brands.js"></script>
@@ -450,7 +453,7 @@ html:lang(th) .pan p{line-height:1.42}
 const Q = new URLSearchParams(location.search);
 const B = BRANDS[Q.get('b') || 'alt'];
 const F = Q.get('f') || 'kyc';
-const CAMPAIGN_FRAMES = ['sale-10','ny-raffle','gift-purchase'];
+const CAMPAIGN_FRAMES = ['sale-10','sale-20','sale-30','sale-50','sale-generic','ny-raffle','ny-steps','ny-reminder','gift-purchase','gift-coffee','gift-reminder','gift-news'];
 const L = CAMPAIGN_FRAMES.includes(F) ? 'ru' : (Q.get('l') || 'ru');
 const T = TEXTS[L];
 document.documentElement.lang = L;
@@ -712,6 +715,15 @@ function holidaySnow(x,y,d,z=0){return `<svg class="holiday-snow" style="left:${
 function holidayBall(x,y,d){const k=++uid;return `<svg class="holiday-ball" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px" viewBox="0 0 100 100"><defs><radialGradient id="ob${k}" cx="30%" cy="25%" r="80%"><stop style="stop-color:var(--acc-hi)"/><stop offset="1" style="stop-color:var(--acc-lo)"/></radialGradient></defs><path d="M50 15V3" stroke="#a3a7af" stroke-width="2"/><rect x="41" y="14" width="18" height="13" rx="4" fill="#a8abb5"/><circle cx="50" cy="58" r="34" fill="url(#ob${k})"/><ellipse cx="37" cy="39" rx="13" ry="7" fill="#fff" opacity=".55" transform="rotate(-30 37 39)"/><path d="M20 62Q50 80 80 62" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4"/></svg>`;}
 function giftReceipt(x,y,w,h,z,t){return `<div class="gift-receipt" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:${TILT(z,-8,4)}"><div class="receipt-title">${ico('doc')}<span>${esc(t.receipt)}</span></div><div class="receipt-lines"><i style="width:92%"></i><i style="width:70%"></i><i style="width:83%"></i></div><div class="receipt-mark">${ico('gift')}<span>${esc(t.mark)}</span></div></div>`;}
 
+function saleCampaign(t){
+    const o=ringFit();
+    return {w:800,col:textCol(t),art:scene(o,card(MAIN,1276,446,540,-8),
+      `<div class="ptag campaign-tag${t.discount==='Скидка'?' word':''}" style="left:1356px;top:140px;transform:rotate(10deg)">${esc(t.discount)}</div>`+
+      `<div class="badge campaign-clock" style="left:995px;top:605px;width:194px;height:194px">${ico('clock')}</div>`)};
+  }
+function stepAt(n,x,y,d){return `<div class="campaign-step" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px">${n}</div>`;}
+function coffeeCup(x,y,w,z){const k=++uid;return `<svg class="campaign-cup" style="left:${x}px;top:${y}px;width:${w}px;height:${w*1.25}px;transform:rotate(${z}deg)" viewBox="0 0 240 300"><defs><linearGradient id="cup${k}"><stop stop-color="#e0e1e9"/><stop offset=".28" stop-color="#fff"/><stop offset=".72" stop-color="#fafafb"/><stop offset="1" stop-color="#d7d8e1"/></linearGradient><linearGradient id="sl${k}"><stop style="stop-color:var(--acc-lo)"/><stop offset=".38" style="stop-color:var(--acc-hi)"/><stop offset="1" style="stop-color:var(--acc)"/></linearGradient><linearGradient id="lid${k}" x2="0" y2="1"><stop stop-color="#585860"/><stop offset="1" stop-color="#242428"/></linearGradient></defs><path d="M33 56H207L185 267Q120 290 55 267Z" fill="url(#cup${k})" stroke="#fff" stroke-width="2"/><path d="M43 117Q120 133 197 117L186 220Q120 239 54 220Z" fill="url(#sl${k})"/><g transform="translate(85 143) scale(2.9)" fill="none" stroke="var(--on-acc)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${I.coffee}</g><path d="M22 45L33 24Q120 1 207 24L218 45V62Q120 86 22 62Z" fill="url(#lid${k})"/><ellipse cx="120" cy="29" rx="87" ry="20" fill="#5d5d65"/><ellipse cx="120" cy="30" rx="73" ry="13" fill="#3b3b42"/><rect x="150" y="20" width="32" height="9" rx="4" fill="#202024"/><path d="M26 56Q120 80 214 56" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="2"/></svg>`;}
+
 const FRAMES = {
   kyc(){
     const t = T.kyc, o = ringFit();
@@ -917,12 +929,11 @@ const FRAMES = {
   // 1 · скидка 24 часа: карта с ярлыком скидки и таймер (размера скидки нет)
 
   // Свободные цепочки: первые три контрольных баннера, только RU.
-  'sale-10'(){
-    const t=T['sale-10'], o=ringFit();
-    return {w:800,col:textCol(t),art:scene(o,card(MAIN,1276,446,540,-8),
-      `<div class="ptag campaign-tag" style="left:1356px;top:140px;transform:rotate(10deg)">${esc(t.discount)}</div>`+
-      `<div class="badge campaign-clock" style="left:995px;top:605px;width:194px;height:194px">${ico('clock')}</div>`)};
-  },
+  'sale-10'(){return saleCampaign(T['sale-10']);},
+  'sale-20'(){return saleCampaign(T['sale-20']);},
+  'sale-30'(){return saleCampaign(T['sale-30']);},
+  'sale-50'(){return saleCampaign(T['sale-50']);},
+  'sale-generic'(){return saleCampaign(T['sale-generic']);},
   'ny-raffle'(){
     const t=T['ny-raffle'],o=ringFit();
     return {w:800,col:textCol(t,['phone','tablet','headset']),art:scene(o,
@@ -933,6 +944,27 @@ const FRAMES = {
     const t=T['gift-purchase'],o=ringFit();
     return {w:800,col:textCol(t,['card','gift','dollar']),art:scene(o,card(MAIN,1245,365,540,-10),
       giftReceipt(1285,420,330,356,8,t)+badge('gift',1015,585,160))};
+  },
+  'ny-steps'(){
+    const t=T['ny-steps'],o=ringFit();
+    return {w:800,col:textCol(t),art:scene(o,holidayGarland()+holidaySnow(970,170,58,12)+holidaySnow(1525,172,58,-8)+holidayBall(1410,80,100)+card(MAIN,1270,405,500,-8),
+      `<svg class="campaign-step-link" style="position:absolute;left:990px;top:620px;width:610px;height:105px" viewBox="0 0 610 105"><path d="M85 50H525" stroke="var(--acc-lo)" stroke-width="6" stroke-dasharray="14 14" stroke-linecap="round"/></svg>`+stepAt(1,990,600,145)+stepAt(2,1210,600,145)+stepAt(3,1430,600,145))};
+  },
+  'ny-reminder'(){
+    const t=T['ny-reminder'],o=ringFit();
+    return {w:800,col:textCol(t,['phone','tablet','headset']),art:scene(o,holidayGarland()+holidaySnow(990,180,58,8)+holidaySnow(1520,190,58,0)+holidayBall(1420,85,110)+card(MAIN,1270,415,510,-8),giftBox(1005,570,225,-8)+giftBox(1390,550,235,8,true)+`<div class="badge campaign-clock" style="left:1430px;top:265px;width:164px;height:164px">${ico('clock')}</div>`)};
+  },
+  'gift-coffee'(){
+    const t=T['gift-coffee'],o=ringFit();
+    return {w:800,col:textCol(t,['card','gift','refresh']),art:scene(o,card(MAIN,1320,300,395,-10),coffeeCup(985,350,300,-8)+giftReceipt(1290,445,325,348,8,t))};
+  },
+  'gift-reminder'(){
+    const t=T['gift-reminder'],o=ringFit();
+    return {w:800,col:textCol(t,['users','dollar','news']),art:scene(o,card(MAIN,1270,410,540,-8),giftBox(1280,490,310,8)+badge('check',1000,615,156))};
+  },
+  'gift-news'(){
+    const t=T['gift-news'],o=ringFit();
+    return {w:800,col:textCol(t,['card','gift','dollar']),art:scene(o,giftBox(975,150,180,-12,true)+giftBox(1450,140,180,12)+card(MAIN,1270,430,550,-8),giftBox(980,555,255,-10)+giftBox(1365,545,260,9,true)+badge('spark',1460,330,122))};
   },
   sale(){
     const t = T.sale, o = ringFit();
@@ -1157,7 +1189,7 @@ async function fit(){
     if (x0 < M || y0 < M || x1 > 1700 - M || y1 > 916 - M)
       out.push(name + ' ' + [x0, y0, x1, y1].map(Math.round).join(','));
   };
-  cv.querySelectorAll('.halo,.card,.badge,.coin,.nc,.shield,.toast,.live,.doc,.finder,.spark,.pan,.note,.pill,.cta,.chip,.phone,.tap,.paper,.tile,.ptag,.door,.pos,.globe,.idoc,.node,.pflag,.desk,.fob,.meter,.qrs,.cur,.bpan,.arrw,.giftbox,.gift-receipt,.holiday-snow,.holiday-ball,.holiday-garland')
+  cv.querySelectorAll('.halo,.card,.badge,.coin,.nc,.shield,.toast,.live,.doc,.finder,.spark,.pan,.note,.pill,.cta,.chip,.phone,.tap,.paper,.tile,.ptag,.door,.pos,.globe,.idoc,.node,.pflag,.desk,.fob,.meter,.qrs,.cur,.bpan,.arrw,.giftbox,.gift-receipt,.holiday-snow,.holiday-ball,.holiday-garland,.campaign-cup,.campaign-step,.campaign-step-link')
     .forEach(e => edge(e.className.baseVal !== undefined ? e.className.baseVal : e.className, e.getBoundingClientRect(), 0));
   // у кольца — точные крайние точки повёрнутого эллипса, а не рамка вокруг него
   cv.querySelectorAll('svg.orbit').forEach(e => {
@@ -1174,7 +1206,7 @@ async function fit(){
     });
   }
   if (col) {
-    const art = [...cv.querySelectorAll('.shield,.badge,.toast,.doc,.coin,.live,.finder,.card,.phone,.paper,.tile,.ptag,.door,.pos,.globe,.idoc,.node,.pflag,.meter,.qrs,.cur,.bpan,.giftbox,.gift-receipt,.holiday-snow,.holiday-ball,.holiday-garland')]
+    const art = [...cv.querySelectorAll('.shield,.badge,.toast,.doc,.coin,.live,.finder,.card,.phone,.paper,.tile,.ptag,.door,.pos,.globe,.idoc,.node,.pflag,.meter,.qrs,.cur,.bpan,.giftbox,.gift-receipt,.holiday-snow,.holiday-ball,.holiday-garland,.campaign-cup,.campaign-step,.campaign-step-link')]
       .filter(e => !e.closest('.pan')).map(e => e.getBoundingClientRect());
     col.querySelectorAll('h1,.pill,.chip,.steps li,.tips li,.cta').forEach(e => {
       const rg = document.createRange(); rg.selectNodeContents(e);
