@@ -422,6 +422,25 @@ h1{margin-top:42px}
 html:lang(th) .cv *{letter-spacing:0!important}
 html:lang(th) h1{line-height:1.36}
 html:lang(th) .pan p{line-height:1.42}
+
+/* Свободные цепочки: общие редактируемые предметы сцены. */
+.campaign-tag{width:256px;height:140px;padding-left:40px;font-size:64px;font-weight:700;letter-spacing:-.04em;white-space:nowrap}
+.campaign-clock .ic{width:63%;height:63%;stroke-width:1.65}
+.giftbox,.gift-receipt,.holiday-snow,.holiday-ball,.holiday-garland{position:absolute;overflow:visible;pointer-events:none}
+.giftbox{filter:drop-shadow(0 22px 20px rgba(30,30,60,.23))}
+.gift-receipt{border-radius:25px;background:linear-gradient(155deg,#fff,#f3f3f7 86%);box-shadow:0 32px 56px -18px rgba(25,25,50,.29),inset 0 0 0 2px #fff;padding:26px;transform-origin:50% 50%}
+.gift-receipt::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:14px;background:#f3f3f7;clip-path:polygon(0 0,100% 0,100% 100%,95% 0,90% 100%,85% 0,80% 100%,75% 0,70% 100%,65% 0,60% 100%,55% 0,50% 100%,45% 0,40% 100%,35% 0,30% 100%,25% 0,20% 100%,15% 0,10% 100%,5% 0,0 100%)}
+.gift-receipt .receipt-title{display:flex;align-items:center;gap:16px;font-size:28px;font-weight:700}
+.gift-receipt .receipt-title .ic{width:38px;height:38px;color:var(--icon)}
+.gift-receipt .receipt-lines{display:grid;gap:16px;margin:30px 0 24px}
+.gift-receipt .receipt-lines i{height:12px;border-radius:12px;background:#d6d6df}
+.gift-receipt .receipt-mark{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 12px;background:var(--acc-soft);border:2px solid var(--pill-line);border-radius:20px;color:var(--pill-text);font-size:36px;font-weight:700;white-space:nowrap}
+.gift-receipt .receipt-mark .ic{width:35px;height:35px}
+.holiday-snow{color:#aab7c8;opacity:.8;filter:drop-shadow(0 3px 2px #fff)}
+.holiday-ball{filter:drop-shadow(0 12px 14px rgba(30,30,60,.16))}
+.f-ny-raffle .chips,.f-gift-purchase .chips{flex-direction:column;align-items:flex-start;gap:14px;margin-top:38px}
+.f-ny-raffle .chip,.f-gift-purchase .chip{height:62px;font-size:34px}
+
 </style>
 <script src="texts.js"></script>
 <script src="brands.js"></script>
@@ -430,8 +449,9 @@ html:lang(th) .pan p{line-height:1.42}
 <script>
 const Q = new URLSearchParams(location.search);
 const B = BRANDS[Q.get('b') || 'alt'];
-const L = Q.get('l') || 'ru';
 const F = Q.get('f') || 'kyc';
+const CAMPAIGN_FRAMES = ['sale-10','ny-raffle','gift-purchase'];
+const L = CAMPAIGN_FRAMES.includes(F) ? 'ru' : (Q.get('l') || 'ru');
 const T = TEXTS[L];
 document.documentElement.lang = L;
 
@@ -479,6 +499,8 @@ const I = {
   book:'<path d="M5.5 3h11.5a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5H5.5z"/><circle cx="12" cy="10.5" r="3.3"/><path d="M8.7 10.5h6.6M12 7.2c1 1 1.4 2.1 1.4 3.3s-.4 2.3-1.4 3.3M9 17h6"/>',
   home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
   flag:'<path d="M5 21V4M5 4.5h12l-2.5 4 2.5 4H5"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-9 0-6-8-1-3l1 3c9 0 6-8 1-3z"/>',
+  tablet:'<rect x="4" y="2.5" width="16" height="19" rx="2.4"/><path d="M11 18.5h2"/>',
   send:'<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/>'
 };
 const ico = (k, extra='') => `<svg class="ic" ${extra} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
@@ -671,6 +693,24 @@ function firstFrame(t, kind, chipIc, badgeIc, shopIc){
          <span class="tt"><b>${esc(t.shop)}</b></span><span class="am">${esc(t.amount)}</span><span class="ok">${ico('check')}</span></div>`)
   };
 }
+
+
+// Новые предметы строятся из векторных слоёв; цвета берутся из темы бренда.
+function giftBox(x,y,d,z=0,light=false){
+  const k=++uid, a=light?'#ffffff':'var(--acc-hi)', b=light?'#e9eaf0':'var(--acc)', c=light?'#c9cbd7':'var(--acc-lo)';
+  return `<svg class="giftbox" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;transform:rotate(${z}deg)" viewBox="0 0 240 240">
+    <defs><linearGradient id="gf${k}" x1="0" y1="0" x2=".8" y2="1"><stop style="stop-color:${a}"/><stop offset="1" style="stop-color:${b}"/></linearGradient><linearGradient id="gs${k}" x1="0" y1="0" x2="1" y2="1"><stop style="stop-color:${b}"/><stop offset="1" style="stop-color:${c}"/></linearGradient><linearGradient id="gr${k}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d8dbe5"/></linearGradient></defs>
+    <path d="M22 94L128 68L218 99L115 128Z" fill="${a}"/><path d="M22 94L115 128V222L22 184Z" fill="url(#gf${k})"/><path d="M115 128L218 99V190L115 222Z" fill="url(#gs${k})"/>
+    <path d="M12 83L128 52L228 86L115 120Z" fill="${a}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M12 83L115 120V145L12 108Z" fill="url(#gf${k})"/><path d="M115 120L228 86V111L115 145Z" fill="url(#gs${k})"/>
+    <path d="M50 73L150 107L171 101L70 67Z M93 61L112 56L207 93L188 99Z" fill="url(#gr${k})"/><path d="M70 104L89 111V212L70 204Z M157 107L178 101V204L157 211Z" fill="url(#gr${k})"/>
+    <path d="M122 82C71 82 52 30 77 23C98 15 118 47 122 82C132 43 164 16 184 32C207 52 162 79 122 82Z" fill="none" stroke="${light?'var(--acc)':'#fff'}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 82L91 103M122 82L151 97" stroke="${light?'var(--acc)':'#fff'}" stroke-width="12" stroke-linecap="round"/>
+    <ellipse cx="122" cy="82" rx="12" ry="9" fill="${light?'var(--acc)':'#f9fafc'}"/>
+  </svg>`;
+}
+function holidayGarland(){return `<svg class="holiday-garland" style="left:1090px;top:83px;width:305px;height:96px" viewBox="0 0 305 96"><path d="M8 8Q150 102 297 8" fill="none" stroke="#a6aab1" stroke-width="2.5"/><g fill="var(--acc)" stroke="#fff" stroke-width="1.3"><circle cx="35" cy="26" r="6"/><circle cx="80" cy="44" r="6"/><circle cx="127" cy="54" r="6"/><circle cx="177" cy="54" r="6"/><circle cx="225" cy="44" r="6"/><circle cx="270" cy="26" r="6"/></g></svg>`;}
+function holidaySnow(x,y,d,z=0){return `<svg class="holiday-snow" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;transform:rotate(${z}deg)" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M30 3V57M6.6 16.5L53.4 43.5M6.6 43.5L53.4 16.5M22 11L30 19L38 11M22 49L30 41L38 49M9 26L20 23L17 12M51 34L40 37L43 48M9 34L20 37L17 48M51 26L40 23L43 12"/></svg>`;}
+function holidayBall(x,y,d){const k=++uid;return `<svg class="holiday-ball" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px" viewBox="0 0 100 100"><defs><radialGradient id="ob${k}" cx="30%" cy="25%" r="80%"><stop style="stop-color:var(--acc-hi)"/><stop offset="1" style="stop-color:var(--acc-lo)"/></radialGradient></defs><path d="M50 15V3" stroke="#a3a7af" stroke-width="2"/><rect x="41" y="14" width="18" height="13" rx="4" fill="#a8abb5"/><circle cx="50" cy="58" r="34" fill="url(#ob${k})"/><ellipse cx="37" cy="39" rx="13" ry="7" fill="#fff" opacity=".55" transform="rotate(-30 37 39)"/><path d="M20 62Q50 80 80 62" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4"/></svg>`;}
+function giftReceipt(x,y,w,h,z,t){return `<div class="gift-receipt" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:${TILT(z,-8,4)}"><div class="receipt-title">${ico('doc')}<span>${esc(t.receipt)}</span></div><div class="receipt-lines"><i style="width:92%"></i><i style="width:70%"></i><i style="width:83%"></i></div><div class="receipt-mark">${ico('gift')}<span>${esc(t.mark)}</span></div></div>`;}
 
 const FRAMES = {
   kyc(){
@@ -875,6 +915,25 @@ const FRAMES = {
         + ncoin('usdt', 'ton', 1500, 176, 122, -8) + ncoin('usdc', 'polygon', 1010, 196, 112, 10, 1))};
   },
   // 1 · скидка 24 часа: карта с ярлыком скидки и таймер (размера скидки нет)
+
+  // Свободные цепочки: первые три контрольных баннера, только RU.
+  'sale-10'(){
+    const t=T['sale-10'], o=ringFit();
+    return {w:800,col:textCol(t),art:scene(o,card(MAIN,1276,446,540,-8),
+      `<div class="ptag campaign-tag" style="left:1356px;top:140px;transform:rotate(10deg)">${esc(t.discount)}</div>`+
+      `<div class="badge campaign-clock" style="left:995px;top:605px;width:194px;height:194px">${ico('clock')}</div>`)};
+  },
+  'ny-raffle'(){
+    const t=T['ny-raffle'],o=ringFit();
+    return {w:800,col:textCol(t,['phone','tablet','headset']),art:scene(o,
+      holidayGarland()+holidaySnow(985,174,65,12)+holidaySnow(1510,180,70,-10)+holidaySnow(1000,744,58,22)+holidaySnow(1553,532,44,5)+holidayBall(1420,85,110)+
+      card(MAIN,1270,415,510,-8),giftBox(990,552,250,-8)+giftBox(1370,555,255,8,true)+giftBox(1445,282,133,9))};
+  },
+  'gift-purchase'(){
+    const t=T['gift-purchase'],o=ringFit();
+    return {w:800,col:textCol(t,['card','gift','dollar']),art:scene(o,card(MAIN,1245,365,540,-10),
+      giftReceipt(1285,420,330,356,8,t)+badge('gift',1015,585,160))};
+  },
   sale(){
     const t = T.sale, o = ringFit();
     return {w: 800, col: textCol(t),
@@ -1098,7 +1157,7 @@ async function fit(){
     if (x0 < M || y0 < M || x1 > 1700 - M || y1 > 916 - M)
       out.push(name + ' ' + [x0, y0, x1, y1].map(Math.round).join(','));
   };
-  cv.querySelectorAll('.halo,.card,.badge,.coin,.nc,.shield,.toast,.live,.doc,.finder,.spark,.pan,.note,.pill,.cta,.chip,.phone,.tap,.paper,.tile,.ptag,.door,.pos,.globe,.idoc,.node,.pflag,.desk,.fob,.meter,.qrs,.cur,.bpan,.arrw')
+  cv.querySelectorAll('.halo,.card,.badge,.coin,.nc,.shield,.toast,.live,.doc,.finder,.spark,.pan,.note,.pill,.cta,.chip,.phone,.tap,.paper,.tile,.ptag,.door,.pos,.globe,.idoc,.node,.pflag,.desk,.fob,.meter,.qrs,.cur,.bpan,.arrw,.giftbox,.gift-receipt,.holiday-snow,.holiday-ball,.holiday-garland')
     .forEach(e => edge(e.className.baseVal !== undefined ? e.className.baseVal : e.className, e.getBoundingClientRect(), 0));
   // у кольца — точные крайние точки повёрнутого эллипса, а не рамка вокруг него
   cv.querySelectorAll('svg.orbit').forEach(e => {
@@ -1115,7 +1174,7 @@ async function fit(){
     });
   }
   if (col) {
-    const art = [...cv.querySelectorAll('.shield,.badge,.toast,.doc,.coin,.live,.finder,.card,.phone,.paper,.tile,.ptag,.door,.pos,.globe,.idoc,.node,.pflag,.meter,.qrs,.cur,.bpan')]
+    const art = [...cv.querySelectorAll('.shield,.badge,.toast,.doc,.coin,.live,.finder,.card,.phone,.paper,.tile,.ptag,.door,.pos,.globe,.idoc,.node,.pflag,.meter,.qrs,.cur,.bpan,.giftbox,.gift-receipt,.holiday-snow,.holiday-ball,.holiday-garland')]
       .filter(e => !e.closest('.pan')).map(e => e.getBoundingClientRect());
     col.querySelectorAll('h1,.pill,.chip,.steps li,.tips li,.cta').forEach(e => {
       const rg = document.createRange(); rg.selectNodeContents(e);
