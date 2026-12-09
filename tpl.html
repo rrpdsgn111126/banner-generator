@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Догонялки</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/inter-700.woff2) format("woff2");font-weight:700}
+/* Тайский — как в кошельке (src/alt.py THAI_FACES): Noto Sans Thai под именем Inter на тайский
+   диапазон, на каждую жирность Inter своё объявление (иначе цифры уходят в системный шрифт);
+   жирного тайского нет — 700 рисует полужирный. */
+@font-face{font-family:Inter;src:url(fonts/NotoSansThai-Regular.woff2) format("woff2");font-weight:400;unicode-range:U+0E01-0E5B,U+0E5C-0E7F,U+200B,U+25CC}
+@font-face{font-family:Inter;src:url(fonts/NotoSansThai-Regular.woff2) format("woff2");font-weight:500;unicode-range:U+0E01-0E5B,U+0E5C-0E7F,U+200B,U+25CC}
+@font-face{font-family:Inter;src:url(fonts/NotoSansThai-SemiBold.woff2) format("woff2");font-weight:600;unicode-range:U+0E01-0E5B,U+0E5C-0E7F,U+200B,U+25CC}
+@font-face{font-family:Inter;src:url(fonts/NotoSansThai-SemiBold.woff2) format("woff2");font-weight:700;unicode-range:U+0E01-0E5B,U+0E5C-0E7F,U+200B,U+25CC}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#f8f8fa}
+body{width:1700px;height:916px;overflow:hidden;font-family:Inter,sans-serif;color:var(--text);
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+.cv{position:relative;width:1700px;height:916px;overflow:hidden;--text:#141417;--muted:#53535c}
+
+/* фон: воздух в цвет бренда и холодные углы, как у образца */
+.bg{position:absolute;inset:0;background:
+  radial-gradient(58% 74% at 75% 52%, color-mix(in srgb,var(--glow) 15%,transparent), transparent 72%),
+  radial-gradient(38% 52% at 102% -4%, rgba(212,210,248,.62), transparent 72%),
+  radial-gradient(34% 46% at 104% 104%, rgba(222,220,250,.5), transparent 70%),
+  radial-gradient(46% 60% at -4% 104%, color-mix(in srgb,var(--glow) 8%,transparent), transparent 72%),
+  linear-gradient(180deg,#fbfbfc,#f4f4f7)}
+
+/* ── левая колонка ── */
+.col{position:absolute;left:104px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;width:800px}
+.pill{align-self:flex-start;display:flex;align-items:center;gap:16px;height:72px;padding:0 34px 0 16px;border-radius:999px;
+  background:var(--pill-bg);border:2px solid var(--pill-line);color:var(--pill-text);font-size:31px;font-weight:600;letter-spacing:-.01em;
+  box-shadow:0 10px 26px -12px var(--pill-line),inset 0 1px 0 rgba(255,255,255,.8)}
+.pill .mini{width:44px;height:50px;flex:none}
+h1{position:relative;z-index:0;margin-top:42px;font-size:104px;line-height:1.02;font-weight:700;letter-spacing:-.04em;text-wrap:balance}
+.nw{white-space:nowrap}
+.hl{position:relative;white-space:nowrap;display:inline-block}
+.hl .sw{position:absolute;left:-3%;width:108%;bottom:-.24em;height:.26em;overflow:visible;z-index:-1}
+.sub{margin-top:44px;font-size:35px;line-height:1.36;color:var(--muted);max-width:720px;letter-spacing:-.005em;text-wrap:balance}
+
+.steps{list-style:none;margin-top:44px;display:flex;flex-direction:column;gap:22px}
+.steps li{display:flex;align-items:center;gap:26px;font-size:38px;font-weight:600;letter-spacing:-.015em}
+.steps b{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;color:var(--on-acc);
+  background:radial-gradient(circle at 34% 28%,var(--acc-hi),var(--acc) 62%,var(--acc-lo));
+  box-shadow:0 10px 20px -8px var(--acc-lo),inset 0 2px 0 rgba(255,255,255,.45)}
+.foot{margin-top:44px;display:flex;align-items:center;gap:14px;font-size:26px;color:var(--muted);text-wrap:balance}
+.foot .ic{width:36px;height:36px;color:var(--icon);flex:none}
+
+.chips{margin-top:46px;display:flex;flex-wrap:wrap;gap:18px}
+.chip{display:flex;align-items:center;gap:14px;height:72px;padding:0 28px 0 20px;border-radius:999px;font-size:30px;font-weight:600;letter-spacing:-.01em;
+  background:rgba(255,255,255,.78);border:2px solid rgba(255,255,255,.95);
+  box-shadow:0 14px 30px -14px rgba(40,40,70,.28),inset 0 0 0 1px rgba(20,20,40,.04)}
+.chip .ic{width:34px;height:34px;color:var(--ok);stroke-width:3}
+.chip img{width:46px;height:46px;border-radius:50%}
+.chip.m{padding:0 32px 0 14px}
+
+.tips{list-style:none;margin-top:44px;display:flex;flex-direction:column;gap:20px}
+.tips li{display:flex;align-items:center;gap:24px;font-size:33px;font-weight:600;letter-spacing:-.01em}
+.plate{width:70px;height:70px;border-radius:20px;display:grid;place-items:center;flex:none;color:var(--icon);
+  background:linear-gradient(160deg,#fff,var(--acc-soft) 70%);border:2px solid var(--acc-soft);
+  box-shadow:0 10px 22px -12px var(--acc-lo),inset 0 1px 0 #fff}
+.plate .ic{width:36px;height:36px;stroke-width:2.2}
+.plate .aa{font-size:31px;font-weight:700;letter-spacing:-.02em}
+
+.feats{margin-top:42px;display:flex;gap:0}
+.feat{width:330px;padding-right:30px;margin-right:30px;border-right:2px solid color-mix(in srgb,var(--acc) 22%,rgba(20,20,40,.08))}
+.feat:last-child{border:0;margin:0}
+.feat .plate{margin-bottom:20px}
+.feat b{display:block;font-size:28px;line-height:1.16;font-weight:700;letter-spacing:-.015em}
+.feat i{display:block;font-style:normal;margin-top:10px;font-size:22px;line-height:1.3;color:var(--muted)}
+.cta{align-self:flex-start;margin-top:48px;display:flex;align-items:center;gap:22px;height:104px;padding:0 50px;border-radius:999px;
+  font-size:40px;font-weight:700;letter-spacing:-.015em;color:var(--on-acc);
+  background:linear-gradient(180deg,var(--acc-hi),var(--acc) 55%,var(--acc-lo));
+  box-shadow:0 24px 40px -18px var(--acc-lo),inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.08)}
+.cta .ic{width:42px;height:42px;stroke-width:2.6}
+
+.f-issue h1{margin-top:30px}
+.f-issue .sub{margin-top:28px;font-size:31px}
+.f-issue .feats{margin-top:36px}
+.f-issue .feat .plate{width:66px;height:66px;border-radius:20px;margin-bottom:18px}
+.f-issue .feat .plate .ic{width:34px;height:34px}
+.f-issue .feat b{font-size:29px}
+.f-issue .feat i{font-size:24px;margin-top:8px}
+.f-issue .cta{margin-top:38px;height:94px;font-size:37px;padding:0 46px}
+
+/* ── правая сцена ── */
+.halo{position:absolute;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 34%,transparent) 0%,color-mix(in srgb,var(--glow) 17%,transparent) 50%,color-mix(in srgb,var(--glow) 7%,transparent) 84%,rgba(255,255,255,.25) 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),inset 0 0 90px rgba(255,255,255,.6),0 40px 100px -30px color-mix(in srgb,var(--acc) 30%,transparent)}
+svg.orbit{position:absolute;left:0;top:0;width:1700px;height:916px;overflow:visible;pointer-events:none}
+
+.card{position:absolute;aspect-ratio:1541/972;border-radius:7.2%/11.4%;overflow:hidden;
+  background:var(--face) center/cover;transform-origin:50% 50%;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.42),inset 0 2px 0 rgba(255,255,255,.5),
+    0 70px 90px -34px color-mix(in srgb,var(--acc-lo) 55%,transparent),0 22px 34px -12px rgba(20,20,40,.26)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.2) 46%,transparent 60%)}
+.card .bal{position:absolute;left:6.1%;top:46%;color:var(--fink);line-height:1;z-index:1}
+.card .bal span{display:block;font-size:var(--b1);font-weight:500;opacity:.7}
+.card .bal b{display:block;margin-top:.28em;font-size:var(--b2);font-weight:600;letter-spacing:-.02em}
+.card .clab{position:absolute;left:6.4%;bottom:10%;color:var(--fink);font-weight:600;font-size:var(--b1);opacity:.92;z-index:1;letter-spacing:-.005em}
+
+.shield{position:absolute;overflow:visible;filter:drop-shadow(0 26px 34px var(--sec-glow)) drop-shadow(0 6px 10px rgba(20,20,40,.18))}
+
+.badge{position:absolute;border-radius:50%;display:grid;place-items:center;color:var(--icon);
+  background:radial-gradient(circle at 34% 28%,#fff 0%,#fafafb 55%,#ececf1 100%);
+  box-shadow:0 30px 50px -18px rgba(30,30,60,.3),inset 0 0 0 2px #fff,inset 0 -6px 14px rgba(20,20,40,.05)}
+.badge .ic{width:46%;height:46%;stroke-width:2.1}
+
+.doc{position:absolute;aspect-ratio:3/2;border-radius:36px;
+  background:linear-gradient(158deg,#ffffff 0%,#f6f6f9 60%,#ececf1 100%);
+  box-shadow:inset 0 0 0 2px #fff,0 9px 0 -2px #e1e1e8,0 60px 80px -36px color-mix(in srgb,var(--acc-lo) 50%,transparent),0 20px 34px -14px rgba(20,20,40,.2)}
+.doc>*{position:absolute}
+.doc .did{left:7%;top:8%;font-size:44px;font-weight:700;color:#a9a9b3;letter-spacing:-.02em}
+.doc .dch{right:7%;top:8%;width:11%;height:12%;border-radius:12px;background:linear-gradient(150deg,var(--acc-hi),var(--acc));box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.doc .dph{left:7%;top:29%;width:27%;height:44%;border-radius:24px;display:grid;place-items:center;color:var(--icon);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,#fff),color-mix(in srgb,var(--acc) 34%,#fff))}
+.doc .dph .ic{width:62%;height:62%;stroke-width:1.7}
+.doc .l{border-radius:99px;background:#d9d9e0;height:4.4%}
+.doc .l1{left:40%;top:31%;width:52%;height:6.2%;background:#26262b}
+.doc .l2{left:40%;top:45%;width:40%}
+.doc .l3{left:40%;top:56%;width:44%}
+.doc .l4{left:7%;top:80%;width:76%}
+.doc .l5{left:7%;top:89%;width:56%}
+.doc.bad .l3{height:6.2%;width:50%;background:linear-gradient(90deg,var(--acc-hi),var(--acc-lo));box-shadow:0 6px 16px -4px var(--acc)}
+.finder{position:absolute;overflow:visible;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--acc) 70%,transparent)) drop-shadow(0 8px 18px rgba(20,20,40,.12))}
+
+.toast{position:absolute;display:flex;align-items:center;gap:22px;padding:22px 32px 22px 22px;border-radius:34px;
+  background:rgba(255,255,255,.9);border:2px solid #fff;
+  box-shadow:0 34px 60px -24px rgba(30,30,60,.34),inset 0 -4px 10px rgba(20,20,40,.03)}
+.toast .plate{width:76px;height:76px}
+.toast .tt{flex:1}
+.toast .tt b{display:block;font-size:32px;font-weight:700;letter-spacing:-.015em}
+.toast .tt i{display:flex;align-items:center;gap:8px;font-style:normal;margin-top:4px;font-size:24px;color:var(--muted)}
+.toast .tt i .ic{width:26px;height:26px;color:var(--ok);stroke-width:3}
+.toast .am{font-size:36px;font-weight:700;letter-spacing:-.02em}
+.toast.up .am{display:flex;align-items:center;gap:12px;font-size:40px}
+.toast.up{padding:18px 34px 18px 20px;border-radius:999px}
+.toast.up .dot{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--sec-glyph);
+  background:radial-gradient(circle at 34% 28%,var(--sec-hi),var(--sec) 60%,var(--sec-lo))}
+.toast.up .dot .ic{width:30px;height:30px;stroke-width:3}
+.live{position:absolute;display:flex;align-items:center;gap:16px;height:84px;padding:0 36px 0 28px;border-radius:999px;font-size:32px;font-weight:600;
+  background:rgba(255,255,255,.92);border:2px solid #fff;box-shadow:0 30px 50px -22px rgba(30,30,60,.34)}
+.live i{width:22px;height:22px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 7px color-mix(in srgb,var(--dot) 26%,transparent),inset 0 0 0 1.5px rgba(0,0,0,.12)}
+.coin{position:absolute;border-radius:50%;overflow:hidden;
+  box-shadow:0 26px 40px -16px rgba(30,30,60,.4),0 0 0 6px rgba(255,255,255,.9)}
+.coin img{width:100%;height:100%;display:block}
+.spark{position:absolute;overflow:visible}
+/* ── приветствие без текста (кадр coins, Ник 29.11): монета с ребром и значком сети ── */
+.nc{position:absolute;border-radius:50%;transform-origin:50% 50%}
+.nc::before{content:"";position:absolute;inset:0;border-radius:50%;transform:translate(0,7%);
+  background:linear-gradient(180deg,#d9dbe3,#9fa3b0);box-shadow:0 30px 44px -18px rgba(30,30,60,.45)}
+.nc .face{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 5px rgba(255,255,255,.95)}
+.nc .face img{width:100%;height:100%;display:block}
+.nc .face::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(200deg,rgba(255,255,255,0) 60%,rgba(0,0,0,.14))}
+.nc .net{position:absolute;right:-6%;bottom:-6%;width:42%;height:42%;border-radius:50%;background:#fff;padding:5%;
+  box-shadow:0 10px 18px -6px rgba(30,30,60,.35)}
+.nc .net img{width:100%;height:100%;display:block;border-radius:50%}
+.nc.far{filter:blur(1.6px) saturate(.85);opacity:.9}
+.nc.far .net{width:48%;height:48%}
+
+/* ── «Какую карту выбрать» ── */
+.f-pick h1{position:absolute;left:96px;top:58px;margin:0}
+.note{position:absolute;left:1032px;top:124px;width:580px;display:flex;align-items:center;gap:24px;font-size:32px;line-height:1.32;font-weight:600;color:#3c3c44;letter-spacing:-.01em}
+.note .plate{width:86px;height:86px;border-radius:26px}
+.note .plate .ic{width:44px;height:44px}
+.panels{position:absolute;left:78px;right:78px;top:318px;display:flex;gap:40px}
+.pan{position:relative;flex:1;height:560px;border-radius:46px;padding:38px 38px 0;
+  background:linear-gradient(170deg,rgba(255,255,255,.92),rgba(255,255,255,.72));border:2px solid #fff;
+  box-shadow:0 40px 70px -40px rgba(30,30,70,.35),inset 0 -8px 30px rgba(20,20,40,.03)}
+.pan.best{border:3px solid var(--acc);box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 16%,transparent),0 50px 90px -40px color-mix(in srgb,var(--acc-lo) 70%,transparent)}
+.pan .card{position:relative;width:100%;transform:none}
+.pan .nm{display:flex;align-items:center;gap:20px;margin-top:36px;font-size:38px;font-weight:700;letter-spacing:-.02em}
+.pan .nm .plate{width:68px;height:68px}
+.pan p{margin-top:18px;font-size:29px;line-height:1.38;color:var(--muted);letter-spacing:-.005em}
+.flag{position:absolute;left:50%;top:-34px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:64px;padding:0 30px 0 22px;border-radius:999px;
+  white-space:nowrap;font-size:29px;font-weight:700;color:var(--on-acc);letter-spacing:-.01em;
+  background:linear-gradient(180deg,var(--acc-hi),var(--acc) 60%,var(--acc-lo));box-shadow:0 14px 28px -12px var(--acc-lo),inset 0 2px 0 rgba(255,255,255,.4)}
+.flag .ic{width:30px;height:30px;fill:currentColor;stroke:none}
+.steps li,.tips li,.chip,.pill,.cta{white-space:nowrap}
+/* ── «Нажал «Старт»»: телефон с клавиатурой Telegram «Поделиться номером» ── */
+.phone{position:absolute;border-radius:70px;padding:16px;transform-origin:50% 50%;
+  background:linear-gradient(160deg,#ffffff 0%,#f3f3f7 55%,#e6e6ee 100%);
+  box-shadow:inset 0 0 0 2px #fff,inset 0 -6px 16px rgba(20,20,40,.06),
+    0 70px 90px -34px color-mix(in srgb,var(--acc-lo) 50%,transparent),0 24px 40px -14px rgba(20,20,40,.26)}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:56px;overflow:hidden;
+  background:linear-gradient(180deg,#f6f7fa,#eceef3)}
+.phone .isl{position:absolute;left:50%;top:18px;width:110px;height:32px;margin-left:-55px;border-radius:99px;background:#1b1b20}
+.phone .hd{position:absolute;left:0;right:0;top:66px;height:86px;display:flex;align-items:center;gap:16px;padding:0 26px;
+  background:rgba(255,255,255,.86);border-bottom:2px solid rgba(20,20,40,.05)}
+.phone .av{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 28%,var(--acc-hi),var(--acc) 62%,var(--acc-lo))}
+.phone .av .mini{width:34px;height:38px}
+.phone .ln{height:14px;border-radius:99px;background:#d6d6de}
+.phone .bub{position:absolute;left:22px;width:300px;border-radius:30px 30px 30px 10px;padding:16px;background:#fff;
+  box-shadow:0 10px 22px -14px rgba(30,30,60,.3)}
+.phone .bub .pic{height:150px;border-radius:20px;background:
+  radial-gradient(60% 80% at 70% 50%,color-mix(in srgb,var(--glow) 34%,transparent),transparent 70%),
+  linear-gradient(160deg,#fff,var(--acc-soft))}
+.phone .bub .ln{margin-top:14px}
+.phone .kb{position:absolute;left:0;right:0;bottom:0;padding:22px 20px 40px;background:rgba(255,255,255,.9);border-top:2px solid rgba(20,20,40,.05)}
+.phone .key{display:flex;align-items:center;justify-content:center;gap:14px;height:96px;border-radius:26px;padding:0 18px;
+  white-space:nowrap;overflow:hidden;font-size:31px;font-weight:700;letter-spacing:-.015em;color:var(--on-acc);
+  background:linear-gradient(180deg,var(--acc-hi),var(--acc) 55%,var(--acc-lo));
+  box-shadow:0 0 0 10px color-mix(in srgb,var(--acc) 22%,transparent),0 18px 30px -14px var(--acc-lo),inset 0 2px 0 rgba(255,255,255,.45)}
+.phone .key .ic{width:38px;height:38px;flex:none;stroke-width:2.4}
+.tap{position:absolute;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0 26%,color-mix(in srgb,var(--acc) 40%,transparent) 27% 46%,transparent 47%),
+    radial-gradient(circle,transparent 58%,color-mix(in srgb,var(--acc) 30%,transparent) 59% 66%,transparent 67%);
+  filter:drop-shadow(0 10px 18px rgba(20,20,40,.18))}
+/* ── воронка v2 (Ник 30.11): вход по номеру, что внутри, условия, подписки ── */
+.phone .lk{position:absolute;left:50%;top:150px;width:168px;height:168px;margin-left:-84px;border-radius:50%;display:grid;place-items:center;color:var(--on-acc);
+  background:radial-gradient(circle at 34% 28%,var(--acc-hi),var(--acc) 62%,var(--acc-lo));
+  box-shadow:0 0 0 18px color-mix(in srgb,var(--acc) 16%,transparent),0 0 0 38px color-mix(in srgb,var(--acc) 7%,transparent),0 26px 40px -16px var(--acc-lo),inset 0 3px 0 rgba(255,255,255,.45)}
+.phone .lk .ic{width:76px;height:76px;stroke-width:2.3}
+.phone .fld{position:absolute;left:26px;right:26px;height:96px;border-radius:26px;display:flex;align-items:center;gap:18px;padding:0 24px;color:var(--icon);
+  background:#fff;border:3px solid color-mix(in srgb,var(--acc) 55%,#fff);box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 14%,transparent),0 14px 26px -16px rgba(30,30,60,.3)}
+.phone .fld .ic{width:40px;height:40px;flex:none}
+.phone .fld .dg{display:flex;gap:6px}
+.phone .fld .dg i{width:11px;height:11px;border-radius:50%;background:#2a2a30}
+.phone .fld .dg+.dg{margin-left:4px}
+.phone .key.ico{justify-content:center}
+.phone .key.ico .ic{width:48px;height:48px}
+.phone .bl{position:absolute;left:30px;top:100px;line-height:1}
+.phone .bl span{display:block;font-size:26px;font-weight:500;color:var(--muted)}
+.phone .bl b{display:block;margin-top:14px;font-size:62px;font-weight:700;letter-spacing:-.035em;white-space:nowrap}
+.phone .pc{position:absolute;left:24px;right:24px;top:240px}
+.phone .pc .card{position:relative;width:100%;transform:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.42),0 26px 34px -18px color-mix(in srgb,var(--acc-lo) 60%,transparent)}
+.phone .row{position:absolute;left:26px;right:26px;height:76px;display:flex;align-items:center;gap:18px;padding:0 18px;border-radius:24px;background:rgba(255,255,255,.88)}
+.phone .row .plate{width:54px;height:54px;border-radius:16px}
+.phone .row .plate .ic{width:28px;height:28px}
+.phone .row .ln{flex:1}
+.paper{position:absolute;border-radius:40px;padding:0;
+  background:linear-gradient(158deg,#ffffff 0%,#f7f7fa 60%,#ededf2 100%);
+  box-shadow:inset 0 0 0 2px #fff,0 9px 0 -2px #e1e1e8,0 18px 0 -6px #ebebf0,0 60px 80px -36px color-mix(in srgb,var(--acc-lo) 50%,transparent),0 20px 34px -14px rgba(20,20,40,.2)}
+.paper>*{position:absolute}
+.paper .ph{left:9%;top:7%;width:20%;aspect-ratio:1;border-radius:22px;display:grid;place-items:center;color:var(--icon);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,#fff),color-mix(in srgb,var(--acc) 36%,#fff))}
+.paper .ph .ic{width:58%;height:58%;stroke-width:2}
+.paper .tl{left:36%;top:9.5%;width:52%;height:4.2%;border-radius:99px;background:#26262b}
+.paper .tl2{left:36%;top:17%;width:34%;height:3%;border-radius:99px;background:#d4d4dc}
+.paper .ck{left:9%;display:flex;align-items:center;gap:22px;width:82%}
+.paper .ck b{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--sec-glyph);
+  background:radial-gradient(circle at 34% 28%,var(--sec-hi),var(--sec) 60%,var(--sec-lo));box-shadow:0 8px 14px -6px var(--sec-glow)}
+.paper .ck b .ic{width:26px;height:26px;stroke-width:3.4}
+.paper .ck i{height:15px;border-radius:99px;background:#d4d4dc}
+.tile{position:absolute;border-radius:30%;display:grid;place-items:center;color:var(--icon);
+  background:linear-gradient(155deg,#ffffff 0%,#f6f6f9 58%,#e9e9ef 100%);
+  box-shadow:inset 0 0 0 2px #fff,inset 0 -6px 14px rgba(20,20,40,.05),0 30px 50px -20px rgba(30,30,60,.34),0 0 0 1px rgba(20,20,40,.03)}
+.tile .ic{width:48%;height:48%;stroke-width:2.1}
+.tile.acc{color:var(--on-acc);background:radial-gradient(circle at 32% 24%,var(--acc-hi),var(--acc) 60%,var(--acc-lo));
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 30px 50px -20px var(--acc-lo)}
+/* ── пополнение набора (ТЗ Alt 01.12.2026): общие предметы сцены ── */
+.ptag{position:absolute;width:210px;height:132px;display:flex;align-items:center;justify-content:center;padding-left:34px;color:var(--on-acc);
+  clip-path:polygon(22% 0,100% 0,100% 100%,22% 100%,0 50%);
+  background:linear-gradient(160deg,var(--acc-hi),var(--acc) 55%,var(--acc-lo));filter:drop-shadow(0 24px 30px color-mix(in srgb,var(--acc-lo) 60%,transparent))}
+.ptag::before{content:"";position:absolute;left:12%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#f4f4f7;box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+.ptag .ic{width:64px;height:64px;stroke-width:2.6}
+.ptag.s{width:150px;height:96px;padding-left:26px}.ptag.s .ic{width:46px;height:46px}.ptag.s::before{width:16px;height:16px;margin:-8px 0 0 -8px}
+.tnum{font-variant-numeric:tabular-nums}
+.badge .cnt{position:absolute;right:2%;top:2%;width:34%;height:34%;border-radius:50%;display:grid;place-items:center;font-size:32px;font-weight:700;color:var(--on-acc);
+  background:radial-gradient(circle at 34% 28%,var(--acc-hi),var(--acc) 62%,var(--acc-lo));box-shadow:0 0 0 6px #fff,0 10px 18px -6px var(--acc-lo)}
+.phone .post{position:absolute;left:22px;right:22px;height:196px;border-radius:30px;padding:16px;background:#fff;box-shadow:0 12px 24px -16px rgba(30,30,60,.3)}
+.phone .post .pic{height:96px;border-radius:20px;background:radial-gradient(60% 80% at 70% 50%,color-mix(in srgb,var(--glow) 36%,transparent),transparent 70%),linear-gradient(160deg,#fff,var(--acc-soft))}
+.phone .post .ln{margin-top:14px}
+.door{position:absolute;border-radius:26px 26px 8px 8px;padding:20px;
+  background:linear-gradient(160deg,#ffffff,#f0f0f4 60%,#e2e2e9);box-shadow:inset 0 0 0 2px #fff,0 50px 80px -36px rgba(30,30,60,.4),0 16px 30px -14px rgba(20,20,40,.2)}
+.door .lit{position:absolute;inset:20px 20px 0;border-radius:12px 12px 0 0;
+  background:radial-gradient(80% 60% at 40% 70%,#fff 0%,color-mix(in srgb,var(--glow) 60%,#fff) 40%,var(--glow) 100%);box-shadow:inset 0 0 40px color-mix(in srgb,var(--acc-lo) 40%,transparent)}
+.door .leaf{position:absolute;inset:20px 20px 0;border-radius:10px 10px 0 0;transform-origin:0 50%;transform:perspective(900px) rotateY(-74deg);
+  background:linear-gradient(90deg,#f7f7fa,#dcdce4);box-shadow:inset 0 0 0 2px #fff,18px 0 40px -10px rgba(20,20,40,.25)}
+.door .leaf::before{content:"";position:absolute;inset:7% 12% 52% 12%;border-radius:10px;box-shadow:inset 0 0 0 4px rgba(20,20,40,.06)}
+.door .leaf::after{content:"";position:absolute;inset:54% 12% 7% 12%;border-radius:10px;box-shadow:inset 0 0 0 4px rgba(20,20,40,.06)}
+.door .leaf i{position:absolute;right:9%;top:50%;width:16px;height:64px;border-radius:9px;background:linear-gradient(90deg,var(--acc-hi),var(--acc-lo))}
+.door .beam{position:absolute;left:-10%;right:-60%;bottom:-120px;height:140px;background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 40%,transparent),transparent);
+  clip-path:polygon(4% 0,62% 0,100% 100%,0 100%);filter:blur(6px)}
+.chatw .hd2{left:7%;right:7%;top:6%;display:flex;align-items:center;gap:20px}
+.chatw .op{width:86px;height:86px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--on-acc);
+  background:radial-gradient(circle at 34% 28%,var(--acc-hi),var(--acc) 62%,var(--acc-lo));box-shadow:0 12px 22px -10px var(--acc-lo)}
+.chatw .op .ic{width:48px;height:48px;stroke-width:2.2}
+.chatw .on{width:22px;height:22px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 7px color-mix(in srgb,var(--dot) 24%,transparent)}
+.chatw .mb{padding:22px 24px;border-radius:30px 30px 30px 10px;background:#ededf2;display:flex;flex-direction:column;gap:12px}
+.chatw .mb i{height:14px;border-radius:99px;background:#c9c9d2}
+.chatw .mb.out{right:7%;border-radius:30px 30px 10px 30px;background:linear-gradient(160deg,var(--acc-hi),var(--acc))}
+.chatw .mb.out i{background:color-mix(in srgb,var(--on-acc) 32%,transparent)}
+.chatw .mb.in{left:7%}
+.chatw .typ{left:7%;bottom:7%;display:flex;gap:10px;padding:20px 26px;border-radius:26px;background:#ededf2}
+.chatw .typ b{width:14px;height:14px;border-radius:50%;background:#9d9da8}
+.pos{position:absolute;border-radius:46px;padding:22px;
+  background:linear-gradient(160deg,#3c3c44,#1d1d22 70%);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 50px 80px -30px rgba(20,20,40,.55),0 0 0 2px #2a2a30}
+.pos .sc{height:42%;border-radius:26px;display:grid;place-items:center;background:linear-gradient(170deg,#fafafc,#e4e4ea)}
+.pos .sc .ok{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;color:var(--sec-glyph);
+  background:radial-gradient(circle at 34% 28%,var(--sec-hi),var(--sec) 60%,var(--sec-lo));box-shadow:0 0 0 14px color-mix(in srgb,var(--sec) 18%,transparent)}
+.pos .sc .ok .ic{width:60px;height:60px;stroke-width:3.2}
+.pos .kp{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pos .kp i{height:36px;border-radius:12px;background:#4a4a54;box-shadow:inset 0 2px 0 rgba(255,255,255,.12)}
+.pos .kp i.g{background:var(--acc)}
+svg.nfc{position:absolute;overflow:visible}
+.globe{position:absolute;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--acc-hi) 60%,#fff),var(--acc) 55%,var(--acc-lo));
+  box-shadow:inset -30px -40px 80px color-mix(in srgb,var(--acc-lo) 70%,#000 10%),inset 20px 20px 50px rgba(255,255,255,.35),0 60px 90px -40px var(--acc-lo)}
+.globe svg{position:absolute;inset:0;width:100%;height:100%}
+.globe::after{content:"";position:absolute;left:14%;top:9%;width:40%;height:24%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),transparent);transform:rotate(-24deg)}
+svg.links{position:absolute;left:0;top:0;width:1700px;height:916px;overflow:visible}
+.idoc{position:absolute;width:330px;height:216px;border-radius:26px;transform-origin:50% 180%;
+  background:linear-gradient(158deg,#fff,#f3f3f7 60%,#e7e7ee);box-shadow:inset 0 0 0 2px #fff,0 30px 50px -24px rgba(30,30,60,.4)}
+.idoc>*{position:absolute}
+.idoc .ip{left:8%;top:14%;width:30%;height:58%;border-radius:18px;display:grid;place-items:center;color:var(--icon);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 20%,#fff),color-mix(in srgb,var(--acc) 34%,#fff))}
+.idoc .ip .ic{width:58%;height:58%;stroke-width:1.9}
+.idoc i{left:46%;height:13px;border-radius:99px;background:#d4d4dc}
+.idoc i.k{background:#2a2a30;height:16px}
+.idoc.cv2{background:linear-gradient(158deg,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc) 60%,var(--acc-lo))}
+.idoc.cv2 .ip{background:rgba(255,255,255,.3);color:var(--on-acc)}
+.idoc.cv2 i{background:color-mix(in srgb,var(--on-acc) 30%,transparent)}
+.node{position:absolute;border-radius:50%;display:grid;place-items:center;color:var(--sec-glyph);
+  background:radial-gradient(circle at 34% 28%,var(--sec-hi),var(--sec) 60%,var(--sec-lo));box-shadow:0 0 0 12px #fff,0 0 0 14px rgba(20,20,40,.05),0 26px 40px -14px var(--sec-glow)}
+.node .ic{width:46%;height:46%;stroke-width:3}
+.pflag{position:absolute;display:flex;align-items:flex-end}
+.pflag .pole{width:10px;border-radius:5px;background:linear-gradient(90deg,#c9c9d2,#8b8b96)}
+.pflag .fl{position:absolute;left:10px;top:0;display:flex;align-items:center;gap:12px;height:78px;padding:0 40px 0 24px;white-space:nowrap;
+  font-size:38px;font-weight:700;color:var(--on-acc);letter-spacing:-.01em;clip-path:polygon(0 0,100% 0,90% 50%,100% 100%,0 100%);
+  background:linear-gradient(180deg,var(--acc-hi),var(--acc) 60%,var(--acc-lo));filter:drop-shadow(0 12px 18px var(--acc-lo))}
+.pflag .fl .ic{width:36px;height:36px;stroke-width:2.6}
+svg.desk,svg.fob,svg.arrw{position:absolute;overflow:visible}
+.meter{position:absolute;border-radius:40px;padding:40px 44px;
+  background:linear-gradient(158deg,#ffffff 0%,#f7f7fa 60%,#ededf2 100%);box-shadow:inset 0 0 0 2px #fff,0 60px 80px -36px color-mix(in srgb,var(--acc-lo) 50%,transparent),0 20px 34px -14px rgba(20,20,40,.2)}
+.meter .lb{font-size:28px;font-weight:500;color:var(--muted)}
+.meter .big{margin-top:16px;height:46px;width:62%;border-radius:99px;background:#26262b}
+.meter .trk{position:relative;margin-top:150px;height:40px;border-radius:99px;background:#e2e2e8;box-shadow:inset 0 3px 6px rgba(20,20,40,.1)}
+.meter .fil{position:absolute;left:0;top:0;bottom:0;width:76%;border-radius:99px;background:linear-gradient(180deg,var(--acc-hi),var(--acc) 55%,var(--acc-lo));box-shadow:0 8px 18px -6px var(--acc-lo)}
+.meter .mk{position:absolute;left:56%;top:-26px;bottom:-26px;width:8px;margin-left:-4px;border-radius:4px;background:#26262b}
+.meter .tip{position:absolute;left:56%;bottom:74px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:70px;padding:0 28px 0 18px;border-radius:999px;white-space:nowrap;
+  font-size:32px;font-weight:700;background:#26262b;color:#fff;letter-spacing:-.01em}
+.meter .tip .ic{width:36px;height:36px;color:var(--acc)}
+.meter .tip::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-12px;border:12px solid transparent;border-bottom:0;border-top-color:#26262b}
+.meter .sm{margin-top:40px;display:flex;gap:16px}.meter .sm i{height:14px;border-radius:99px;background:#d4d4dc}
+.chipsim{position:absolute;left:50%;top:170px;width:220px;height:280px;margin-left:-110px;
+  clip-path:polygon(0 0,70% 0,100% 22%,100% 100%,0 100%);border-radius:26px;
+  background:linear-gradient(150deg,var(--acc-hi),var(--acc) 55%,var(--acc-lo));filter:drop-shadow(0 20px 26px var(--acc-lo))}
+.chipsim i{position:absolute;left:22%;right:22%;top:34%;bottom:16%;border-radius:18px;
+  background:linear-gradient(150deg,#fff6d8,#e7c564 50%,#c9a23a);box-shadow:inset 0 0 0 3px rgba(120,90,20,.25)}
+.chipsim i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:rgba(120,90,20,.35)}
+.chipsim i::after{content:"";position:absolute;top:33%;left:0;right:0;height:33%;border-top:3px solid rgba(120,90,20,.35);border-bottom:3px solid rgba(120,90,20,.35)}
+.qrs{position:absolute;border-radius:36px;padding:34px;
+  background:linear-gradient(158deg,#ffffff,#f3f3f7 60%,#e8e8ee);box-shadow:inset 0 0 0 2px #fff,0 60px 80px -36px rgba(30,30,60,.4),0 20px 34px -14px rgba(20,20,40,.2)}
+.qrs .qh{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+.qrs .qh b{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:var(--on-acc);background:radial-gradient(circle at 34% 28%,var(--acc-hi),var(--acc) 62%,var(--acc-lo))}
+.qrs .qh b .ic{width:36px;height:36px}
+.qrs .qh i{flex:1;height:16px;border-radius:99px;background:#26262b}
+.qrs svg{display:block;width:100%;height:auto}
+.phone .cam{position:absolute;inset:0;background:linear-gradient(170deg,#3a3a42,#1b1b20)}
+.phone .cam svg.q{position:absolute;left:50%;top:44%;width:56%;transform:translate(-50%,-50%) rotate(-4deg);background:#fff;border-radius:12px;padding:12px}
+.phone .cam .fr{position:absolute;left:50%;top:44%;width:74%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.cur{position:absolute;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--icon);letter-spacing:-.03em;
+  background:radial-gradient(circle at 34% 28%,#fff 0%,#fafafb 55%,#e9e9ef 100%);
+  box-shadow:0 30px 50px -18px rgba(30,30,60,.3),inset 0 0 0 2px #fff,inset 0 -6px 14px rgba(20,20,40,.06)}
+.cur.acc{color:var(--on-acc);background:radial-gradient(circle at 34% 28%,var(--acc-hi),var(--acc) 62%,var(--acc-lo))}
+.bpan{position:absolute;border-radius:40px;padding:42px 46px;
+  background:linear-gradient(158deg,#ffffff 0%,#f7f7fa 60%,#ededf2 100%);box-shadow:inset 0 0 0 2px #fff,0 60px 80px -36px color-mix(in srgb,var(--acc-lo) 50%,transparent),0 20px 34px -14px rgba(20,20,40,.2)}
+.bpan span{display:block;font-size:30px;font-weight:500;color:var(--muted)}
+.bpan b{display:block;margin-top:14px;font-size:92px;font-weight:700;letter-spacing:-.04em;line-height:1;white-space:nowrap}
+.bpan .rw{display:flex;align-items:center;gap:18px;margin-top:30px}
+.bpan .rw .plate{width:62px;height:62px;border-radius:18px}.bpan .rw .plate .ic{width:32px;height:32px}
+.bpan .rw i{flex:1;height:14px;border-radius:99px;background:#d4d4dc}
+.bpan .rw em{width:90px;height:18px;border-radius:99px;background:#26262b}
+/* ── крупно для Telegram (Ник 15.11): там картинка в треть ширины, всё мельче ~44 точек не читается ── */
+.pill{height:96px;gap:18px;padding:0 42px 0 22px;font-size:42px;border-width:3px}
+.pill .mini{width:58px;height:66px}
+h1{margin-top:42px}
+.steps{margin-top:46px;gap:20px}
+.steps li{gap:28px;font-size:48px}
+.steps b{width:74px;height:74px;font-size:38px}
+.chips{margin-top:50px;gap:22px}
+.chip{height:96px;gap:18px;padding:0 40px 0 28px;font-size:44px}
+.chip .ic{width:46px;height:46px}
+.chip img{width:64px;height:64px}
+.chip.m{padding:0 30px 0 14px;font-size:42px;gap:14px}
+.chips:has(.chip.m){gap:16px}
+.tips{margin-top:46px;gap:22px}
+.tips li{gap:28px;font-size:44px}
+.tips .plate{width:84px;height:84px;border-radius:26px}
+.tips .plate .ic{width:44px;height:44px}
+.tips .plate .aa{font-size:38px}
+.cta{margin-top:56px;height:124px;padding:0 64px;gap:26px;font-size:52px}
+.cta .ic{width:54px;height:54px}
+.toast{gap:24px;padding:22px 26px 22px 22px;border-radius:40px}
+/* ширина плашки — по содержимому, а не по месту до края кадра: иначе сдвиг влево её растягивал */
+.toast,.live{width:max-content;white-space:nowrap}
+.toast .plate{width:92px;height:92px;border-radius:26px}
+.toast .plate .ic{width:48px;height:48px}
+.toast .tt{flex:none}
+.toast .tt b{font-size:46px}
+.toast .am{font-size:50px;margin-left:12px}
+.toast .ok{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle at 34% 28%,var(--sec-hi),var(--sec) 60%,var(--sec-lo))}
+.toast .ok .ic{width:34px;height:34px;stroke-width:3.2;color:var(--sec-glyph)}
+.toast.up{padding:20px 40px 20px 22px}
+.toast.up .am{font-size:52px;gap:16px;margin:0}
+.toast.up .dot{width:70px;height:70px}
+.toast.up .dot .ic{width:38px;height:38px}
+.live{height:100px;gap:18px;padding:0 42px 0 32px;font-size:42px}
+.live i{width:26px;height:26px}
+.f-pick h1{top:44px}
+.panels{top:336px}
+.pan{height:546px;flex:1 1 0;min-width:0}
+.pan{padding:34px 32px 0}
+.pan .nm{font-size:40px;margin-top:30px;gap:18px;white-space:nowrap}
+.pan .nm .plate{width:70px;height:70px;border-radius:22px}
+.pan .nm .plate .ic{width:38px;height:38px}
+.pan p{font-size:37px;line-height:1.2;margin-top:14px;color:#3c3c44;text-wrap:balance}
+.flag{height:76px;font-size:36px;top:-40px;padding:0 36px 0 26px}
+.flag .ic{width:36px;height:36px}
+/* «Подойдёт любой документ»: пять пунктов — мельче, чтобы заголовок остался крупным */
+.f-docs .chips{margin-top:40px;gap:14px}
+.f-docs .chip{height:78px;font-size:35px;padding:0 30px 0 22px;gap:14px}
+.f-docs .chip .ic{width:38px;height:38px}
+/* тайский: знаки над и под строкой — строке нужен воздух; разрядка ломает составные знаки */
+.mini .pill,.mini .chips{display:none}
+.mini h1{margin-top:0}
+html:lang(th) .cv *{letter-spacing:0!important}
+html:lang(th) h1{line-height:1.36}
+html:lang(th) .pan p{line-height:1.42}
+</style>
+<script src="texts.js"></script>
+<script src="brands.js"></script>
+</head><body>
+<div class="cv" id="cv"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const B = BRANDS[Q.get('b') || 'alt'];
+const L = Q.get('l') || 'ru';
+const F = Q.get('f') || 'kyc';
+const T = TEXTS[L];
+document.documentElement.lang = L;
+
+const I = {
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  id:'<rect x="2.5" y="4.5" width="19" height="15" rx="3.2"/><circle cx="8.6" cy="10.6" r="2.4"/><path d="M5.2 16.2c.8-1.6 1.9-2.4 3.4-2.4s2.6.8 3.4 2.4"/><path d="M14.6 9.6h4.2M14.6 13.2h4.2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  frame:'<path d="M3 8.5v-3A2.5 2.5 0 0 1 5.5 3h3M15.5 3h3A2.5 2.5 0 0 1 21 5.5v3M21 15.5v3a2.5 2.5 0 0 1-2.5 2.5h-3M8.5 21h-3A2.5 2.5 0 0 1 3 18.5v-3"/>',
+  zap:'<path d="M13.2 2.5 4.5 13.5h6.8l-1 8 8.7-11h-6.8l1-8z"/>',
+  globe:'<circle cx="12" cy="12" r="9.3"/><path d="M2.7 12h18.6M12 2.7c2.5 2.6 3.8 5.7 3.8 9.3s-1.3 6.7-3.8 9.3c-2.5-2.6-3.8-5.7-3.8-9.3s1.3-6.7 3.8-9.3z"/>',
+  shieldok:'<path d="M12 21.3s7.4-3.5 7.4-9.5V5.7L12 2.9 4.6 5.7v6.1c0 6 7.4 9.5 7.4 9.5z"/><path d="m8.9 12 2.2 2.2 4.1-4.4"/>',
+  wallet:'<path d="M18.5 7.5V5.8a2.3 2.3 0 0 0-2.3-2.3H5.8A2.3 2.3 0 0 0 3.5 5.8v12.4a2.3 2.3 0 0 0 2.3 2.3h12.4a2.3 2.3 0 0 0 2.3-2.3V9.8a2.3 2.3 0 0 0-2.3-2.3H6"/><path d="M20.5 11.5h-3.3a2 2 0 0 0 0 4h3.3"/>',
+  cart:'<circle cx="9.5" cy="19.6" r="1.4"/><circle cx="17.5" cy="19.6" r="1.4"/><path d="M2.8 3.6h2.5l2.3 10.6a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.7-1.3l1.5-6.1H6.1"/>',
+  card:'<rect x="2.5" y="5" width="19" height="14" rx="2.6"/><path d="M2.5 10h19M6.5 15h4"/>',
+  phone:'<rect x="6.2" y="2.5" width="11.6" height="19" rx="2.8"/><path d="M10.6 18.4h2.8"/>',
+  coffee:'<path d="M5 9.5h11v4.8a4.7 4.7 0 0 1-4.7 4.7h-1.6A4.7 4.7 0 0 1 5 14.3z"/><path d="M16 11h1.4a2.4 2.4 0 0 1 0 4.8H16"/><path d="M8.6 3.6c-.7.9-.7 1.9 0 2.8M12.2 3.6c-.7.9-.7 1.9 0 2.8"/>',
+  nfc:'<path d="M6.6 9.4a4.2 4.2 0 0 1 0 5.2"/><path d="M10.3 6.8a8.6 8.6 0 0 1 0 10.4"/><path d="M14 4.2a13 13 0 0 1 0 15.6"/><path d="M17.7 2.6a17 17 0 0 1 0 18.8"/>',
+  spark:'<path d="M11 3.5c.5 4.2 2.1 5.8 6.3 6.3-4.2.5-5.8 2.1-6.3 6.3-.5-4.2-2.1-5.8-6.3-6.3 4.2-.5 5.8-2.1 6.3-6.3z"/><path d="M18.3 14.6c.2 1.6.8 2.2 2.4 2.4-1.6.2-2.2.8-2.4 2.4-.2-1.6-.8-2.2-2.4-2.4 1.6-.2 2.2-.8 2.4-2.4z"/>',
+  arrowR:'<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
+  arrowUp:'<path d="M12 19.5v-15M6 10.5l6-6 6 6"/>',
+  user:'<circle cx="12" cy="8.4" r="3.9"/><path d="M4.3 20.2c1.3-3.7 4.1-5.6 7.7-5.6s6.4 1.9 7.7 5.6"/>',
+  star:'<path d="m12 2.6 2.9 5.9 6.4.9-4.7 4.5 1.1 6.4L12 17.3l-5.7 3 1.1-6.4-4.7-4.5 6.4-.9z"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.6"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.6v2.4"/>',
+  sim:'<path d="M7 2.5h7.5l4.5 4.5v12.2a2.3 2.3 0 0 1-2.3 2.3H7a2.3 2.3 0 0 1-2.3-2.3V4.8A2.3 2.3 0 0 1 7 2.5z"/><rect x="8.2" y="11" width="7.6" height="7" rx="1.2"/><path d="M12 11v7M8.2 14.5h7.6"/>',
+  music:'<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  play:'<rect x="2.5" y="4.5" width="19" height="15" rx="3.5"/><path d="M10 9v6l5-3z"/>',
+  doc:'<path d="M14 2.8H7a2.3 2.3 0 0 0-2.3 2.3v13.8A2.3 2.3 0 0 0 7 21.2h10a2.3 2.3 0 0 0 2.3-2.3V8.1z"/><path d="M14 2.8v5.3h5.3M8.6 13h6.8M8.6 16.8h4.6"/>',
+  chat:'<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+  percent:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  dollar:'<path d="M12 2.5v19M16.8 6.5c-.9-1.3-2.6-2-4.8-2-2.7 0-4.5 1.3-4.5 3.3 0 4.8 9.6 2.6 9.6 7.6 0 2.1-2 3.5-5 3.5-2.4 0-4.3-.9-5.2-2.4"/>',
+  repeat:'<path d="M17 2.8 20.2 6 17 9.2"/><path d="M3.8 11.2V10A4 4 0 0 1 7.8 6h12.4"/><path d="M7 21.2 3.8 18 7 14.8"/><path d="M20.2 12.8V14a4 4 0 0 1-4 4H3.8"/>',
+  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2.2H4.4z"/><path d="M10 21a2.1 2.1 0 0 0 4 0"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.2V12l3.3 2.1"/>',
+  headset:'<path d="M4 14.5V12a8 8 0 0 1 16 0v2.5"/><rect x="3" y="13.5" width="4.4" height="6.2" rx="1.6"/><rect x="16.6" y="13.5" width="4.4" height="6.2" rx="1.6"/><path d="M18.8 19.7c0 1.2-1.6 1.9-4.2 1.9h-1.8"/>',
+  bag:'<rect x="3" y="7.5" width="18" height="12.5" rx="2.6"/><path d="M8.5 7.5V5.6A1.6 1.6 0 0 1 10.1 4h3.8a1.6 1.6 0 0 1 1.6 1.6v1.9M8 7.5v12.5M16 7.5v12.5"/>',
+  car:'<path d="M3.5 16.8v-3.6l1.9-4.6a2 2 0 0 1 1.8-1.3h9.6a2 2 0 0 1 1.8 1.3l1.9 4.6v3.6"/><path d="M3.5 13.2h17M3.5 16.8h17"/><circle cx="7.4" cy="17.2" r="1.9"/><circle cx="16.6" cy="17.2" r="1.9"/>',
+  box:'<path d="M12 2.8 20.5 7v10L12 21.2 3.5 17V7z"/><path d="M3.5 7 12 11.2 20.5 7M12 11.2v10M7.8 4.9l8.5 4.3"/>',
+  news:'<rect x="3" y="4" width="18" height="16" rx="2.6"/><path d="M7 8.5h10M7 12h10M7 15.5h6"/>',
+  refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  tag:'<path d="M3 12.6V4.5A1.5 1.5 0 0 1 4.5 3h8.1l8.4 8.4a1.5 1.5 0 0 1 0 2.1l-7.5 7.5a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.6"/>',
+  qr:'<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19.5h2M19.5 14h1"/>',
+  users:'<circle cx="8.5" cy="8.5" r="3.3"/><path d="M2.8 19.5c.9-3.2 3-4.8 5.7-4.8s4.8 1.6 5.7 4.8"/><circle cx="16.6" cy="7.6" r="2.7"/><path d="M15.8 13.4c2.6-.3 4.6 1.3 5.4 4.3"/>',
+  book:'<path d="M5.5 3h11.5a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5H5.5z"/><circle cx="12" cy="10.5" r="3.3"/><path d="M8.7 10.5h6.6M12 7.2c1 1 1.4 2.1 1.4 3.3s-.4 2.3-1.4 3.3M9 17h6"/>',
+  home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+  flag:'<path d="M5 21V4M5 4.5h12l-2.5 4 2.5 4H5"/>',
+  send:'<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/>'
+};
+const ico = (k, extra='') => `<svg class="ic" ${extra} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+// «Apple Pay», «Google Pay» не рвутся по строкам (на «Какую карту» рвалось «Google / Pay»)
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(Apple|Google) Pay/g, '$1\u00a0Pay');
+
+let uid = 0;
+// мазок под словом: залитая кисть с утоньшением, а не линия
+const swoosh = () => `<svg class="sw" viewBox="0 0 300 26" preserveAspectRatio="none"><path style="fill:var(--swoosh)" d="M3 17.5C58 7.8 160 3.4 296.5 8.6c1.9.1 2.3 2.6.4 2.9C190 12.6 92 15.6 9 23.8c-4.6.4-7.6-5-6-6.3z"/><path style="fill:var(--swoosh);opacity:.55" d="M120 18.5c58-3.2 110-3.8 160-2.6 1.5 0 1.6 2 .1 2.1-50 1.6-100 3.6-158 6.4-2.6.1-4.6-5.6-2.1-5.9z"/></svg>`;
+// Служебное слово (предлог, союз, артикль) не висит в конце строки — склеено со следующим.
+// Список по языку, а не «все короткие»: иначе рвётся «Top up» (Ник 15.11, проверка в Telegram).
+const GLUE = {
+  ru: 'и а в во к ко с со у о об до на по за из от не ни но для без под над при про',
+  en: 'a an the to of in on at by for and or',
+  fr: 'à au aux de du des la le les un une et en ta ton tes sa son ses ce par pour sur',
+  es: 'a al de del el la las los un una y e o u en con por para sin tu tus su sus que',
+  pt: 'a o as os um uma e ou de do da dos das em no na nos nas com por para sem seu sua que',
+  th: ''   // слова не разделяются пробелами, переносы ставит браузер по словарю
+};
+const glueRe = new RegExp(`(^|[\\s\\u00a0])(${(GLUE[L] || '').split(' ').filter(Boolean).join('|') || '(?!)'}) (?=\\S)`, 'giu');
+const glue = h => h.replace(glueRe, '$1$2 ').replace(glueRe, '$1$2 ');
+// Выделенное слово не отрывается: короткое слово перед ним (до 4 букв: «до», «du», «your», «d’»)
+// и знак после него («?», «!») держатся с ним в одной строке.
+function headline(h){
+  h = glue(h);
+  const m = h.match(/^(.*?)\*(.+?)\*(.*)$/u);
+  if (!m) return esc(h);
+  let [, pre, word, post] = m;
+  const tail = post.match(/^[^ ]*/)[0]; post = post.slice(tail.length);
+  const sp = pre.lastIndexOf(' ', pre.length - (pre.endsWith(' ') ? 2 : 1));
+  let lead = pre.slice(sp + 1);
+  if ([...lead.trim().split(' ').pop()].length > 4) lead = '';
+  pre = pre.slice(0, pre.length - lead.length);
+  return esc(pre) + `<span class="nw">${esc(lead)}<span class="hl">${esc(word)}${swoosh()}</span>${esc(tail)}</span>` + esc(post);
+}
+
+// глянцевый щит с замком или галочкой: объём, кромка, грань, блик
+const SH = 'M110 10C140 26 172 34 202 36C202 128 180 190 110 238C40 190 18 128 18 36C48 34 80 26 110 10Z';
+const SHL = 'M110 10C80 26 48 34 18 36C18 128 40 190 110 238Z';
+function shield(kind, x, y, w){
+  const k = ++uid, h = w * 250 / 220;
+  const glyph = kind === 'lock'
+    ? `<path d="M95.4 112V101.3a14.6 14.6 0 0 1 29.2 0V112" fill="none" style="stroke:var(--sec-glyph)" stroke-width="9.5" stroke-linecap="round"/>
+       <rect x="85" y="107.5" width="50" height="40.5" rx="11" style="fill:var(--sec-glyph)"/>
+       <circle cx="110" cy="124.5" r="5.4" style="fill:var(--sec-lo)"/><rect x="107.3" y="126" width="5.4" height="11.5" rx="2.7" style="fill:var(--sec-lo)"/>`
+    : `<path d="M85 116.5 101.5 133 135 98.5" fill="none" style="stroke:var(--sec-glyph)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg class="shield" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" viewBox="0 0 220 250"><defs>
+    <linearGradient id="sa${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sec-hi)"/><stop offset=".55" style="stop-color:var(--sec)"/><stop offset="1" style="stop-color:var(--sec-lo)"/></linearGradient>
+    <linearGradient id="sb${k}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" style="stop-color:var(--sec-hi)"/><stop offset="1" style="stop-color:var(--sec)"/></linearGradient>
+    <linearGradient id="sr${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient>
+    <filter id="sf${k}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="sd${k}" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".22"/></filter></defs>
+    <path d="${SH}" transform="translate(8 11)" style="fill:var(--sec-lo)"/>
+    <path d="${SH}" fill="url(#sa${k})"/>
+    <path d="${SHL}" fill="#fff" opacity=".13"/>
+    <path d="${SH}" transform="translate(110 128) scale(.74) translate(-110 -128)" fill="url(#sb${k})" stroke="#fff" stroke-opacity=".42" stroke-width="3"/>
+    <path d="${SH}" fill="none" stroke="url(#sr${k})" stroke-width="3.5"/>
+    <ellipse cx="78" cy="62" rx="48" ry="17" fill="#fff" opacity=".42" transform="rotate(-24 78 62)" filter="url(#sf${k})"/>
+    <g filter="url(#sd${k})"><g transform="translate(110 116) scale(1.12) translate(-110 -116)">${glyph}</g></g></svg>`;
+}
+const mini = () => {
+  const k = ++uid;
+  return `<svg class="mini" viewBox="0 0 220 250"><defs><linearGradient id="ma${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sec-hi)"/><stop offset=".55" style="stop-color:var(--sec)"/><stop offset="1" style="stop-color:var(--sec-lo)"/></linearGradient></defs>
+  <path d="${SH}" fill="url(#ma${k})"/><path d="${SHL}" fill="#fff" opacity=".16"/>
+  <path d="M83 113 101.5 131.5 137 94" fill="none" style="stroke:var(--sec-glyph)" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+};
+
+// Кольцо — стеклянная трубка вокруг круга-подложки (Ник 15.11). Задняя половина лежит под
+// кругом и просвечивает сквозь него, передняя идёт поверх карты. Ширина урезается так, чтобы
+// крайняя точка повёрнутого эллипса стояла не дальше RING_R справа и не ближе RING_L слева.
+const SCENE = {cx: 1262, cy: 470, halo: 640};
+const RING_R = 1668, RING_L = 856;          // где может стоять внешний край кольца
+// Стиль кольца (Ник 15.11: стекло не подошло, из четырёх выбран неон): ?r=neon|plastic|chrome|ribbon
+const RSTYLE = Q.get('r') || 'neon';           // выбран Ником 15.11
+const RPAD = {neon: 22, plastic: 14, chrome: 13, ribbon: 32}[RSTYLE];   // от средней линии до внешнего края
+function ringFit(o = {}){
+  o = Object.assign({cx: SCENE.cx, cy: SCENE.cy + 14, rx: 999, ry: 104, rot: -8}, o);
+  const a = o.rot * Math.PI / 180, c = Math.abs(Math.cos(a)), sn = Math.sin(a);
+  const lim = Math.min(RING_R - o.cx, o.cx - RING_L) - RPAD;
+  o.rx = Math.min(o.rx, Math.sqrt(Math.max(0, lim * lim - o.ry * o.ry * sn * sn)) / c);
+  return o;
+}
+// точка на кольце: 0° — справа, 90° — внизу (ближе к зрителю), -90° — вверху
+function ringAt(o, deg){
+  const a = o.rot * Math.PI / 180, t = deg * Math.PI / 180, x = o.rx * Math.cos(t), y = o.ry * Math.sin(t);
+  return [o.cx + x * Math.cos(a) - y * Math.sin(a), o.cy + x * Math.sin(a) + y * Math.cos(a)];
+}
+function ring(o, part){
+  // Обе половины рисуются одинаково, иначе на концах шов: задняя лежит под кругом, передняя — поверх
+  // карты. Свет сверху: блик сдвинут вверх по экрану, тень и тёмный край — вниз; на концах кольца
+  // такой сдвиг идёт вдоль трубки, поэтому переход между половинами незаметен.
+  const k = ++uid, front = part === 'front', {cx, cy, rx, ry, rot} = o;
+  const E = (dy, dr, extra, dry = dr) => `<ellipse cx="${cx}" cy="${cy + dy}" rx="${rx + dr}" ry="${ry + dry}" fill="none" ${extra}/>`;
+  const half = `<rect x="${cx - rx - 140}" y="${front ? cy : cy - ry - 140}" width="${2 * rx + 280}" height="${ry + 140}"/>`;
+  const blur = (id, sd) => `<filter id="${id}${k}" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="${sd}"/></filter>`;
+  const spark = (id, lo, hi) => `<linearGradient id="${id}${k}" x1="0" x2="1">${[lo, hi, lo, hi * .95, lo, hi, lo].map((v, i) => `<stop offset="${[0, .14, .32, .5, .7, .87, 1][i]}" stop-color="#fff" stop-opacity="${v}"/>`).join('')}</linearGradient>`;
+  const deep = 'color-mix(in srgb,var(--acc-lo) 66%,#000)';
+  const shadow = (w, op) => front ? `<g filter="url(#sh${k})"><g clip-path="url(#rc${k})">${E(26, 0, `stroke="rgb(30,30,50)" stroke-opacity="${op}" stroke-width="${w}"`)}</g></g>` : '';
+  let defs = blur('sh', 11), body = '', under = '';
+  if (RSTYLE === 'neon') {
+    // светящаяся линия цветом бренда: широкое мягкое свечение, ядро, белая нить
+    defs += blur('g1', 13) + blur('g2', 4);
+    body = E(0, 0, `style="stroke:var(--glow)" stroke-opacity=".38" stroke-width="20" filter="url(#g1${k})"`)
+         + E(0, 0, `style="stroke:var(--glow)" stroke-opacity=".9" stroke-width="7" filter="url(#g2${k})"`)
+         + E(0, 0, `style="stroke:var(--glow-hi)" stroke-width="4"`)
+         + E(-.6, 0, `stroke="#fff" stroke-opacity=".95" stroke-width="1.6"`);
+  } else if (RSTYLE === 'plastic') {
+    // глянцевая трубка цветом бренда, как игрушка: тёмный низ, тело, светлый верх, блик
+    defs += blur('hg', .7) + spark('sp', .35, .95);
+    under = shadow(22, .16);
+    body = E(2, 0, `style="stroke:${deep}" stroke-width="22"`)
+         + E(-.5, 0, `style="stroke:var(--acc)" stroke-width="18"`)
+         + E(-3.5, 0, `style="stroke:var(--acc-hi)" stroke-opacity=".95" stroke-width="9"`)
+         + E(-6, 0, `stroke="url(#sp${k})" stroke-width="3.4" stroke-linecap="round" filter="url(#hg${k})"`)
+         + E(7.5, 0, `stroke="#fff" stroke-opacity=".28" stroke-width="1.8"`);
+  } else if (RSTYLE === 'chrome') {
+    // металл: полосы отражений вдоль кольца, белый блик сверху, тёмная полоса и отсвет бренда снизу
+    defs += blur('hg', .6) + `<linearGradient id="cg${k}" x1="0" x2="1">${['#dfe3e8', '#99a0aa', '#f8f9fb', '#878d97', '#eef0f3', '#a3a9b2', '#e4e7eb'].map((c, i) => `<stop offset="${i / 6}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+    under = shadow(20, .17);
+    body = E(1.8, 0, `stroke="#5f646e" stroke-width="20"`)
+         + E(-.6, 0, `stroke="url(#cg${k})" stroke-width="16"`)
+         + E(4.2, 0, `stroke="#5a5f69" stroke-opacity=".55" stroke-width="3"`)
+         + E(7, 0, `style="stroke:var(--acc)" stroke-opacity=".7" stroke-width="2.2"`)
+         + E(-4.5, 0, `stroke="#fff" stroke-opacity=".95" stroke-width="2.6" filter="url(#hg${k})"`);
+  } else {
+    // плоская лента, как кольца Сатурна: концентрические полосы в плоскости кольца,
+    // поэтому спереди и сзади она тонкая, а по бокам во всю ширину
+    const q = ry / rx, B = (d, w, st) => E(0, d, `${st} stroke-width="${w}"`, d * q);
+    body = B(-13, 1.2, 'stroke="#fff" stroke-opacity=".9"')
+         + B(-8, 8, 'style="stroke:var(--acc)" stroke-opacity=".28"')
+         + B(1, 9, 'style="stroke:var(--acc)" stroke-opacity=".55"')
+         + B(10, 7, 'style="stroke:var(--acc-hi)" stroke-opacity=".6"')
+         + B(16, 3, 'stroke="#fff" stroke-opacity=".85"')
+         + B(22, 8, 'style="stroke:var(--acc)" stroke-opacity=".32"')
+         + B(28, 1.2, 'stroke="#fff" stroke-opacity=".9"');
+  }
+  return `<svg class="orbit ${part}" data-o="${[cx, cy, rx, ry, rot].join(',')}" viewBox="0 0 1700 916"><defs><clipPath id="rc${k}">${half}</clipPath>${defs}</defs>
+    <g transform="rotate(${rot} ${cx} ${cy})">${under}<g clip-path="url(#rc${k})">${body}</g></g></svg>`;
+}
+const halo = (cx = SCENE.cx, cy = SCENE.cy, d = SCENE.halo) => `<div class="halo" style="left:${cx - d / 2}px;top:${cy - d / 2}px;width:${d}px;height:${d}px"></div>`;
+// сцена с кольцом: задняя половина → круг → предметы → стекло и передняя половина → поверх
+const scene = (o, mid, top = '') => ring(o, 'back') + halo() + mid + ring(o, 'front') + top;
+const TILT = (z, y = -14, x = 7) => `perspective(2400px) rotateX(${x}deg) rotateY(${y}deg) rotate(${z}deg)`;
+function card(type, cx, cy, w, z, o = {}){
+  const h = w * 972 / 1541;
+  const inner = (o.bal ? `<div class="bal"><span>${esc(T.balance)}</span><b>${esc(o.bal)}</b></div>` : '') +
+                (o.label ? `<div class="clab">${esc(T.cards[type])}</div>` : '');
+  const vars = `--face:url(${B.faces[type]});--fink:${B.faceInk[type]};--b1:${(w * .036).toFixed(1)}px;--b2:${(w * .1).toFixed(1)}px`;
+  if (o.flat) return `<div class="card" style="${vars}">${inner}</div>`;
+  return `<div class="card" style="left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;transform:${TILT(z, o.ry, o.rx)};${vars}">${inner}</div>`;
+}
+const badge = (k, x, y, d) => `<div class="badge" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px">${ico(k)}</div>`;
+const doc = (cx, cy, w, z, bad) => `<div class="doc${bad ? ' bad' : ''}" style="left:${cx - w / 2}px;top:${cy - w / 3}px;width:${w}px;transform:${TILT(z, -12, 6)}">
+  <div class="did">ID</div><div class="dch"></div><div class="dph">${ico('user')}</div>
+  <div class="l l1"></div><div class="l l2"></div><div class="l l3"></div><div class="l l4"></div><div class="l l5"></div></div>`;
+const pill = t => `<div class="pill">${mini()}<span>${esc(t)}</span></div>`;
+const types = B.types;
+// СБП, рубли и QR в России — только в русской версии (ТЗ Alt 01.12, §1)
+const METHODS = B.methods.filter(m => m !== 'sbp' || L === 'ru');
+const coin = (m, x, y, d) => `<div class="coin" style="left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px"><img src="icons/${m}.png" alt=""></div>`;
+const chipsOf = (list, ics) => `<div class="chips">${list.map((c, i) => `<div class="chip"><span style="color:var(--icon);display:flex">${ico(ics[i] || ics[0])}</span><span>${esc(c)}</span></div>`).join('')}</div>`;
+const methodChips = () => `<div class="chips">${METHODS.map(m => `<div class="chip m"><img src="icons/${m}.png" alt=""><span>${esc(T.methods[m])}</span></div>`).join('')}</div>`;
+
+// ── пополнение набора (ТЗ Alt 01.12.2026) ──
+const MAIN = types.includes('travel') ? 'travel' : types[0];
+const phoneBox = (cx, cy, inner, pw = 392, ph = 776, z = -5) => `<div class="phone" style="left:${cx - pw / 2}px;top:${cy - ph / 2}px;width:${pw}px;height:${ph}px;transform:${TILT(z, -16, 6)}"><div class="scr"><div class="isl"></div>${inner}</div></div>`;
+const tileAt = (k, x, y, d, z, acc) => `<div class="tile${acc ? ' acc' : ''}" style="left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;transform:rotate(${z}deg)">${ico(k)}</div>`;
+const ptag = (k, x, y, z, small) => `<div class="ptag${small ? ' s' : ''}" style="left:${x}px;top:${y}px;transform:rotate(${z}deg)">${ico(k)}</div>`;
+const ncoin = (m, n, x, y, d, z, far) => `<div class="nc${far ? ' far' : ''}" style="left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;transform:perspective(900px) rotateY(${x < 1262 ? 18 : -18}deg) rotateX(8deg) rotate(${z}deg)">
+  <div class="face"><img src="icons/${m}.png" alt=""></div><div class="net"><img src="icons/net-${n}.png" alt=""></div></div>`;
+const textCol = (t, ics) => pill(t.pill) + `<h1>${headline(t.h)}</h1>` + (t.chips ? chipsOf(t.chips, ics) : '');
+// QR-код для картинки: узор постоянный (не случайный от запуска), три угловых квадрата — как у настоящего
+function qrSvg(){
+  const n = 25, cell = [], seed = [7, 3, 11, 5];
+  let v = 1; const rnd = () => (v = (v * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const fin = (x, y) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fin(x, y) && rnd() < .5) cell.push(`M${x} ${y}h1v1h-1z`);
+  const f = (x, y) => `<path d="M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5z" fill-rule="evenodd"/><path d="M${x + 2} ${y + 2}h3v3h-3z"/>`;
+  return `<svg class="q" viewBox="-1 -1 ${n + 2} ${n + 2}" shape-rendering="crispEdges" fill="#17171b">${f(0, 0)}${f(n - 7, 0)}${f(0, n - 7)}<path d="${cell.join('')}"/></svg>`;
+}
+
+function firstFrame(t, kind, chipIc, badgeIc, shopIc){
+  const o = ringFit();
+  return {
+    w: 780,
+    col: pill(t.pill) + `<h1>${headline(t.h)}</h1>
+      <div class="chips">${t.chips.map((c, i) => `<div class="chip"><span style="color:var(--icon);display:flex">${ico(chipIc[i])}</span><span>${esc(c)}</span></div>`).join('')}</div>`,
+    art: scene(o, card(kind, 1290, 420, 540, -8), badge(badgeIc, 1444, 146, 148)
+      + `<div class="toast" style="left:986px;top:600px"><span class="plate">${ico(shopIc)}</span>
+         <span class="tt"><b>${esc(t.shop)}</b></span><span class="am">${esc(t.amount)}</span><span class="ok">${ico('check')}</span></div>`)
+  };
+}
+
+const FRAMES = {
+  kyc(){
+    const t = T.kyc, o = ringFit();
+    return {
+      w: 800, hw: 700,
+      col: pill(t.pill) + `<h1>${headline(t.h)}</h1>
+        <ol class="steps">${t.steps.map((s, i) => `<li><b>${i + 1}</b>${esc(s)}</li>`).join('')}</ol>`,
+      art: scene(o, card('travel', 1286, 438, 540, -8), shield('lock', 930, 474, 188) + badge('id', 1440, 150, 150))
+    };
+  },
+  why(){
+    const t = T.why, o = ringFit();
+    return {
+      w: 830, hw: 780,
+      col: pill(t.pill) + `<h1>${headline(t.h)}</h1>
+        <div class="chips">${t.chips.map(c => `<div class="chip">${ico('check')}<span>${esc(c)}</span></div>`).join('')}</div>`,
+      art: scene(o, doc(1252, 440, 500, -6), shield('lock', 1356, 490, 188))
+    };
+  },
+  retry(){
+    const t = T.retry;
+    const fx = 1010, fy = 218, fw = 504, fh = 470, c = 86;
+    const finder = `<svg class="finder" style="left:${fx}px;top:${fy}px;width:${fw}px;height:${fh}px" viewBox="0 0 ${fw} ${fh}" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 ${c}V40A32 32 0 0 1 40 8h${c - 40}"/><path d="M${fw - c} 8h${c - 40}a32 32 0 0 1 32 32v${c - 40}"/>
+      <path d="M${fw - 8} ${fh - c}v${c - 40}a32 32 0 0 1-32 32h-${c - 40}"/><path d="M${c} ${fh - 8}H40a32 32 0 0 1-32-32v-${c - 40}"/></svg>`;
+    const spark = `<svg class="spark" style="left:1338px;top:250px;width:86px;height:74px" viewBox="0 0 92 80" fill="none" stroke-width="9" stroke-linecap="round">
+      <path style="stroke:var(--spark)" d="M12 20 18 46"/><path style="stroke:var(--spark)" d="M46 8 34 38"/><path style="stroke:var(--spark)" d="M80 34 52 50"/></svg>`;
+    return {
+      w: 760,
+      col: pill(t.pill) + `<h1>${headline(t.h)}</h1>
+        <ul class="tips">${t.tips.map((s, i) => `<li><span class="plate">${i === 2 ? '<span class="aa">Aa</span>' : ico(i ? 'frame' : 'sun')}</span>${esc(s)}</li>`).join('')}</ul>`,
+      art: halo() + finder + doc(1262, 456, 470, -6, true) + spark + shield('check', 1360, 504, 176)
+    };
+  },
+  topup(){
+    const t = T.topup, o = ringFit();
+    return {
+      w: 800,
+      col: pill(t.pill) + `<h1>${headline(t.h)}</h1>` + methodChips(),
+      art: scene(o, card('travel', 1300, 428, 540, -8, {bal: '0.00 $'}),
+        shield('lock', 912, 532, 170) + badge('plus', 1446, 148, 146)
+        + `<div class="toast up" style="left:1116px;top:644px"><span class="dot">${ico('arrowUp')}</span><span class="am">${esc(t.plus)}</span></div>`)
+    };
+  },
+  issue(){
+    const t = T.issue, o = ringFit({ry: 110}), n = types.length;
+    const back = n > 1 ? (types.includes('online') ? card('online', 1106, 452, 400, -17, {ry: -10}) : '')
+                       + (types.includes('plastic') ? card('plastic', 1398, 584, 410, 9, {ry: -16}) : '') : '';
+    return {
+      w: 790,
+      col: pill(t.pill) + `<h1>${headline(t.h)}</h1>
+        <div class="cta"><span>${esc(t.cta)}</span>${ico('arrowR')}</div>`,
+      art: scene(o, back + card('travel', 1262, 376, 480, -8), badge('spark', 1466, 134, 118))
+    };
+  },
+  pick(){
+    const t = T.pick;
+    const ic = {online: 'cart', travel: 'globe', plastic: 'card'};
+    const order = ['online', 'travel', 'plastic'].filter(k => types.includes(k));
+    return {
+      w: 820, raw: true, max: 120,
+      col: `<h1>${headline(t.h)}</h1>
+        <div class="panels">${order.map(k => `<div class="pan${k === 'travel' ? ' best' : ''}">
+          ${k === 'travel' ? `<div class="flag"><svg class="ic" viewBox="0 0 24 24">${I.star}</svg>${esc(t.best)}</div>` : ''}
+          ${card(k, 0, 0, 410, 0, {flat: 1})}
+          <div class="nm"><span class="plate">${ico(ic[k])}</span>${esc(T.cards[k])}</div>
+          <p>${esc(t[k])}</p></div>`).join('')}</div>`,
+      art: ''
+    };
+  },
+  // «Путешествия» и «Пластик»: телефон, NFC, кофе на кассе
+  first(){ return firstFrame(T.first, 'travel', ['phone', 'globe'], 'nfc', 'coffee'); },
+  // «Онлайн» в телефон не добавляется (кнопка шага ведёт на экран карты, fnGo → cardOnline):
+  // без Apple Pay и NFC — реквизиты для сайтов и подписка
+  'first-online'(){ return firstFrame(Object.assign({}, T.first, T.firstOnline), 'online', ['card', 'repeat'], 'globe', 'repeat'); },
+  // Неподвижная картинка над приветствием бота (BotFather, 640×360; Ник 15.11: «давай не делать роликов»):
+  // главный тезис, способы пополнения, три карты бренда
+  welcome(){ const t = T.welcome; return {w: 800, hw: 720, col: pill(t.pill) + `<h1>${headline(t.h)}</h1>` + methodChips(), art: FRAMES.issue().art}; },
+  // Гифка над приветствием бота (BotFather, Ник 15.11): четыре тезиса, сцены — из кадров воронки
+  intro1(){ const t = T.intro[0]; return {w: 790, hw: 720, col: pill(t.pill) + `<h1>${headline(t.h)}</h1>` + chipsOf(t.chips, ['card']), art: FRAMES.issue().art}; },
+  intro2(){ const t = T.intro[1]; /* hc — у бренда без СБП: «рублями» было бы неправдой */ return {w: 800, col: pill(t.pill) + `<h1>${headline(METHODS.includes('sbp') ? t.h : t.hc)}</h1>` + methodChips(), art: FRAMES.topup().art}; },
+  intro3(){ return firstFrame(Object.assign({}, T.first, T.intro[2]), 'travel', ['phone', 'phone'], 'nfc', 'coffee'); },
+  intro4(){ return firstFrame(Object.assign({}, T.first, T.firstOnline, T.intro[3]), 'online', ['repeat', 'globe'], 'globe', 'repeat'); },
+  // Приветствие после «Старт» (кадр hello; c-1115-bot-start §4): «Добро пожаловать», карты бренда веером,
+  // названия карт — пунктами слева. Одна карта у бренда — заголовок h1 «Карта Visa за три минуты».
+  hello(){
+    const t = T.hello, o = ringFit({ry: 110}), n = types.length;
+    const ic = {online: 'cart', travel: 'globe', plastic: 'card'};
+    const order = ['online', 'travel', 'plastic'].filter(k => types.includes(k));
+    const main = types.includes('travel') ? 'travel' : order[0];
+    const rest = order.filter(k => k !== main);
+    const pos = [[1132, 300, 420, -16, -10], [1414, 606, 420, 10, -16]];
+    const back = rest.map((k, i) => card(k, pos[i][0], pos[i][1], pos[i][2], pos[i][3], {ry: pos[i][4]})).join('');
+    return {
+      w: 800, hw: 720,
+      col: pill(t.pill) + `<h1>${headline(n > 1 ? t.h : t.h1)}</h1>` + chipsOf(order.map(k => T.cards[k]), order.map(k => ic[k])),
+      art: scene(o, back + card(main, 1268, 440, 520, -7), badge('globe', 1468, 128, 126))
+    };
+  },
+  // «Нажал «Старт» в боте», номера нет (кадр start): телефон, под чатом клавиатура Telegram
+  // «Поделиться номером» — дословно кнопка бота; щит — вход без кодов
+  start(){
+    const t = T.start, o = ringFit();
+    const pw = 392, ph = 776, cx = 1290, cy = 462;
+    const phone = `<div class="phone" style="left:${cx - pw / 2}px;top:${cy - ph / 2}px;width:${pw}px;height:${ph}px;transform:${TILT(-5, -16, 6)}">
+      <div class="scr"><div class="isl"></div>
+        <div class="hd"><div class="av">${mini()}</div><div style="flex:1"><div class="ln" style="width:62%;background:#3a3a42"></div><div class="ln" style="width:40%;margin-top:12px"></div></div></div>
+        <div class="bub" style="top:178px"><div class="pic"></div><div class="ln" style="width:86%"></div><div class="ln" style="width:64%"></div><div class="ln" style="width:74%"></div></div>
+        <div class="kb"><div class="key">${ico('phone')}<span>${esc(t.btn)}</span></div></div>
+      </div></div>`;
+    return {
+      w: 780,
+      col: pill(t.pill) + `<h1>${headline(t.h)}</h1>
+        <ul class="tips">${t.tips.map((s, i) => `<li><span class="plate">${ico(['arrowR', 'zap', 'shieldok'][i])}</span>${esc(s)}</li>`).join('')}</ul>`,
+      art: scene(o, phone, shield('lock', 960, 500, 176))
+    };
+  },
+  // Приветствие для Telegram-бота без единого слова (Ник 29.11): одна карта бренда в центре, вокруг —
+  // USDT и USDC в тех сетях, где мы их принимаем (USDT: TRON, BNB Chain, Polygon, TON; USDC: BNB Chain,
+  // Polygon — в TRON USDC нет). Ближние монеты крупнее и поверх кольца, дальние мельче и чуть размыты.
+  coins(){
+    const o = {cx: 850, cy: 470, rx: 600, ry: 118, rot: -7};   // ringFit — под правую сцену, тут кольцо по центру
+    const nc = (m, n, x, y, d, z, far) => `<div class="nc${far ? ' far' : ''}" style="left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;transform:perspective(900px) rotateY(${x < 850 ? 18 : -18}deg) rotateX(8deg) rotate(${z}deg)">
+      <div class="face"><img src="icons/${m}.png" alt=""></div><div class="net"><img src="icons/net-${n}.png" alt=""></div></div>`;
+    const back = nc('usdc', 'polygon', 520, 196, 104, 10, 1) + nc('usdt', 'ton', 1196, 176, 112, -8, 1);
+    const front = nc('usdt', 'tron', 300, 410, 176, -10) + nc('usdc', 'bnb', 1408, 366, 156, 9)
+                + nc('usdt', 'bnb', 500, 736, 140, 7) + nc('usdc', 'polygon', 1240, 742, 128, -6)
+                + nc('usdt', 'polygon', 1554, 640, 92, 12, 1) + nc('usdt', 'ton', 150, 680, 88, -12, 1);
+    return {raw: true, col: '', art: ring(o, 'back') + back + halo(850, 458, 660) + card(types.includes('travel') ? 'travel' : types[0], 850, 446, 600, -6, {ry: -8}) + ring(o, 'front') + front};
+  },
+  // ── воронка v2 (Ник 30.11) ──
+  // «Безопасный вход»: телефон — замок, поле номера, кнопка; щит с замком
+  login(){
+    const t = T.login, o = ringFit();
+    const pw = 392, ph = 776, cx = 1300, cy = 462;
+    const dg = n => `<span class="dg">${'<i></i>'.repeat(n)}</span>`;
+    const phone = `<div class="phone" style="left:${cx - pw / 2}px;top:${cy - ph / 2}px;width:${pw}px;height:${ph}px;transform:${TILT(-5, -16, 6)}">
+      <div class="scr"><div class="isl"></div>
+        <div class="lk">${ico('lock')}</div>
+        <div class="ln" style="position:absolute;left:96px;right:96px;top:384px;height:18px;background:#3a3a42"></div>
+        <div class="ln" style="position:absolute;left:126px;right:126px;top:418px"></div>
+        <div class="fld" style="top:466px">${ico('phone')}${dg(3)}${dg(3)}${dg(4)}</div>
+        <div class="kb"><div class="key ico">${ico('arrowR')}</div></div>
+      </div></div>`;
+    return {
+      w: 800, hw: 760,
+      col: pill(t.pill) + `<h1>${headline(t.h)}</h1>` + chipsOf(t.chips, ['phone', 'lock']),
+      art: scene(o, phone, shield('lock', 966, 488, 182))
+    };
+  },
+  // «После регистрации»: экран кошелька — баланс в долларах, карта, строки операций; значок eSIM
+  inside(){
+    const t = T.inside, o = ringFit();
+    const pw = 392, ph = 776, cx = 1280, cy = 462;
+    const main = types.includes('travel') ? 'travel' : types[0];
+    const row = (k, y, w) => `<div class="row" style="top:${y}px"><span class="plate">${ico(k)}</span><div class="ln" style="max-width:${w}%"></div></div>`;
+    const phone = `<div class="phone" style="left:${cx - pw / 2}px;top:${cy - ph / 2}px;width:${pw}px;height:${ph}px;transform:${TILT(-5, -16, 6)}">
+      <div class="scr"><div class="isl"></div>
+        <div class="bl"><span>${esc(T.balance)}</span><b>250.00 $</b></div>
+        <div class="pc">${card(main, 0, 0, 340, 0, {flat: 1})}</div>
+        ${row('card', 474, 70)}${row('globe', 562, 52)}${row('sim', 650, 62)}
+      </div></div>`;
+    return {
+      w: 800, hw: 740,
+      col: pill(t.pill) + `<h1>${headline(t.h)}</h1>` + chipsOf(t.chips, ['dollar', 'globe', 'sim']),
+      art: scene(o, phone, badge('sim', 1454, 142, 140) + badge('dollar', 958, 560, 128))
+    };
+  },
+  // «До регистрации»: документ условий с галочками по пунктам и щит
+  terms(){
+    const t = T.terms, o = ringFit();
+    const w = 450, h = 580, cx = 1250, cy = 452;
+    const ck = (y, wd) => `<div class="ck" style="top:${y}%"><b>${ico('check')}</b><i style="width:${wd}%"></i></div>`;
+    const paper = `<div class="paper" style="left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;transform:${TILT(-6, -12, 6)}">
+      <div class="ph">${ico('doc')}</div><div class="tl"></div><div class="tl2"></div>
+      ${ck(33, 70)}${ck(47, 56)}${ck(61, 66)}${ck(75, 48)}</div>`;
+    return {
+      w: 800,
+      col: pill(t.pill) + `<h1>${headline(t.h)}</h1>` + chipsOf(t.chips, ['percent', 'doc', 'chat']),
+      art: scene(o, paper, shield('check', 1366, 500, 188) + badge('chat', 1450, 140, 130))
+    };
+  },
+  // Карта «Онлайн»: подписки — карта и плитки сервисов (без чужих знаков: значки музыки, видео, ИИ)
+  subs(){
+    const t = T.subs, o = ringFit();
+    const tile = (k, x, y, d, z, acc) => `<div class="tile${acc ? ' acc' : ''}" style="left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;transform:rotate(${z}deg)">${ico(k)}</div>`;
+    return {
+      w: 800,
+      col: pill(t.pill.replace('{c}', T.cards.online)) + `<h1>${headline(t.h)}</h1>` + chipsOf(t.chips, ['music', 'play', 'spark']),
+      art: scene(o, card('online', 1272, 470, 540, -8),
+        tile('music', 1040, 222, 150, -8) + tile('play', 1500, 236, 138, 7, 1) + tile('spark', 1488, 686, 150, -6))
+    };
+  },
+  // ════ пополнение набора (ТЗ Alt 01.12.2026) ════
+  // §1: картинка «карта и монеты» с текстом
+  stable(){
+    const t = T.stable, o = ringFit();
+    return {w: 800, col: textCol(t, ['repeat', 'check']),
+      art: scene(o, card(MAIN, 1272, 440, 540, -8),
+        ncoin('usdt', 'tron', 990, 650, 170, -10) + ncoin('usdc', 'bnb', 1508, 666, 150, 9)
+        + ncoin('usdt', 'ton', 1500, 176, 122, -8) + ncoin('usdc', 'polygon', 1010, 196, 112, 10, 1))};
+  },
+  // 1 · скидка 24 часа: карта с ярлыком скидки и таймер (размера скидки нет)
+  sale(){
+    const t = T.sale, o = ringFit();
+    return {w: 800, col: textCol(t),
+      art: scene(o, card(MAIN, 1276, 446, 540, -8),
+        ptag('percent', 1386, 126, 12)
+        + `<div class="toast" style="left:968px;top:640px"><span class="plate">${ico('clock')}</span><span class="am tnum">23:59:59</span></div>`)};
+  },
+  // 2 · канал: телефон с лентой новостей и колокольчик
+  news(){
+    const t = T.news, o = ringFit();
+    const post = y => `<div class="post" style="top:${y}px"><div class="pic"></div><div class="ln" style="width:84%"></div><div class="ln" style="width:58%"></div></div>`;
+    return {w: 800, col: textCol(t, ['news', 'refresh', 'spark']),
+      art: scene(o, phoneBox(1290, 462, post(84) + post(300) + post(516)),
+        `<div class="badge" style="left:1430px;top:120px;width:160px;height:160px">${ico('bell')}<span class="cnt">3</span></div>`)};
+  },
+  // 3 · последнее напоминание: открытая дверь, из неё — карта
+  waiting(){
+    const t = T.waiting, o = ringFit();
+    return {w: 800, col: textCol(t),
+      art: scene(o, `<div class="door" style="left:1230px;top:104px;width:310px;height:560px"><div class="lit"></div><div class="leaf"><i></i></div></div>`
+        + card(MAIN, 1110, 600, 400, -12))};
+  },
+  // 4 · поддержка: окно чата с оператором
+  help(){
+    const t = T.help, o = ringFit();
+    const w = 470, h = 580, cx = 1262, cy = 452;
+    const win = `<div class="paper chatw" style="left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;transform:${TILT(-5, -12, 6)}">
+      <div class="hd2"><span class="op">${ico('headset')}</span><div style="flex:1"><div class="ln" style="height:16px;width:72%;background:#26262b"></div><div class="ln" style="width:46%;margin-top:12px"></div></div><span class="on"></span></div>
+      <div class="mb in" style="top:30%;width:66%"><i style="width:100%"></i><i style="width:72%"></i></div>
+      <div class="mb out" style="top:52%;width:56%"><i style="width:100%"></i></div>
+      <div class="mb in" style="top:66%;width:72%"><i style="width:100%"></i><i style="width:58%"></i></div>
+      <div class="typ"><b></b><b></b><b></b></div></div>`;
+    return {w: 800, col: textCol(t, ['chat', 'check']),
+      art: scene(o, win, badge('chat', 1452, 136, 132) + shield('check', 944, 540, 160))};
+  },
+  // 9 · карта «Путешествия»: телефон у терминала оплаты, рядом чемодан
+  travelpay(){
+    const t = T.travelpay, o = ringFit();
+    const scr = `<div class="pc" style="top:150px">${card('travel', 0, 0, 252, 0, {flat: 1})}</div>
+      <div class="ln" style="position:absolute;left:64px;right:64px;top:360px;height:16px;background:#3a3a42"></div>
+      <div class="ln" style="position:absolute;left:90px;right:90px;top:396px"></div>`;
+    const nfc = `<svg class="nfc" style="left:1232px;top:300px;width:110px;height:150px" viewBox="0 0 110 150" fill="none" stroke-linecap="round">
+      ${[0, 1, 2].map(i => `<path d="M${18 + i * 30} ${40 - i * 14}a${60 + i * 30} ${60 + i * 30} 0 0 1 0 ${70 + i * 28}" style="stroke:var(--acc)" stroke-width="9" opacity="${1 - i * .25}"/>`).join('')}</svg>`;
+    const pos = `<div class="pos" style="left:1330px;top:236px;width:250px;height:440px;transform:${TILT(6, -14, 6)}"><div class="sc"><div class="ok">${ico('check')}</div></div>
+      <div class="kp">${Array.from({length: 12}, (_, i) => `<i${i === 11 ? ' class="g"' : ''}></i>`).join('')}</div></div>`;
+    return {w: 800, col: pill(t.pill.replace('{c}', T.cards.travel)) + `<h1>${headline(t.h)}</h1>` + chipsOf(t.chips, ['phone', 'cart']),
+      art: scene(o, pos + phoneBox(1112, 470, scr, 300, 600, -10) + nfc, tileAt('bag', 1536, 712, 140, -6, 1))};
+  },
+  // 10 · один счёт: глобус, от него линии к карте и телефону
+  global(){
+    const t = T.global, o = ringFit();
+    const gx = 1240, gy = 470, gd = 380;
+    const mer = `<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.1">
+      <ellipse cx="50" cy="50" rx="18" ry="49"/><ellipse cx="50" cy="50" rx="36" ry="49"/><path d="M50 1v98"/>
+      <path d="M3 32h94M1 50h98M3 68h94"/></svg>`;
+    const links = `<svg class="links" viewBox="0 0 1700 916" fill="none" stroke-linecap="round">
+      <path d="M1360 330 C1420 280 1440 260 1462 250" style="stroke:var(--acc-lo)" stroke-width="6" stroke-dasharray="2 16"/>
+      <path d="M1100 600 C1060 640 1040 660 1024 676" style="stroke:var(--acc-lo)" stroke-width="6" stroke-dasharray="2 16"/></svg>`;
+    return {w: 800, col: textCol(t, ['dollar', 'phone']),
+      art: scene(o, `<div class="globe" style="left:${gx - gd / 2}px;top:${gy - gd / 2}px;width:${gd}px;height:${gd}px">${mer}</div>` + links,
+        card(MAIN, 1500, 214, 300, 8) + tileAt('phone', 986, 716, 150, -8, 1) + badge('dollar', 940, 150, 124))};
+  },
+  // 11 · любой документ: пять документов веером
+  docs(){
+    const t = T.docs, o = ringFit();
+    const set = [['book', 1], ['globe', 1], ['home', 0], ['id', 0], ['car', 0]];
+    const fan = set.map(([k, cv], i) => `<div class="idoc${cv ? ' cv2' : ''}" style="left:${1250 - 165}px;top:${500 - 108}px;transform:rotate(${(i - 2) * 11}deg)">
+      <div class="ip">${ico(k)}</div><i class="k" style="top:22%;width:44%"></i><i style="top:42%;width:38%"></i><i style="top:58%;width:30%"></i><i style="left:8%;top:84%;width:70%"></i></div>`).join('');
+    return {w: 800, hw: 760, col: pill(t.pill) + `<h1>${headline(t.h)}</h1>` + chipsOf(t.chips, ['book', 'globe', 'home', 'id', 'car']),
+      art: scene(o, fan, shield('check', 1420, 560, 150))};
+  },
+  // 12 · что дальше: дорожка из шагов, флажок на шаге «Карта»
+  next(){
+    const t = T.next, o = ringFit();
+    const path = `<svg class="links" viewBox="0 0 1700 916" fill="none" stroke-linecap="round">
+      <path d="M990 700 C1080 690 1110 560 1180 540 S1300 470 1370 380" style="stroke:var(--acc-lo)" stroke-width="8" stroke-dasharray="2 20"/></svg>`;
+    const node = (k, x, y, d) => `<div class="node" style="left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px">${ico(k)}</div>`;
+    const flag = `<div class="pflag" style="left:1440px;top:96px;height:220px"><div class="pole" style="height:220px"></div><div class="fl">${ico('card')}<span>${esc(t.flag)}</span></div></div>`;
+    return {w: 800, col: textCol(t, ['zap', 'card']),
+      art: scene(o, path + node('user', 990, 700, 116) + node('id', 1180, 540, 116) + card(MAIN, 1440, 360, 360, -6), flag)};
+  },
+  // 13 · ваши данные: документ под щитом (без обещаний про защиту)
+  data(){
+    const t = T.data, o = ringFit();
+    const w = 430, h = 560, cx = 1230, cy = 452;
+    const paper = `<div class="paper" style="left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;height:${h}px;transform:${TILT(-6, -12, 6)}">
+      <div class="ph">${ico('user')}</div><div class="tl"></div><div class="tl2"></div>
+      ${[34, 46, 58, 70, 82].map((y, i) => `<div class="ck" style="top:${y}%"><i style="width:${[78, 64, 72, 56, 66][i]}%"></i></div>`).join('')}</div>`;
+    return {w: 800, col: textCol(t, ['doc', 'chat']),
+      art: scene(o, paper, shield('check', 1330, 400, 230) + badge('chat', 1460, 150, 124))};
+  },
+  // 14 · пластик для проката: стойка, на ней карта и ключ от машины
+  rent(){
+    const t = T.rent, o = ringFit();
+    const desk = `<svg class="desk" style="left:940px;top:566px;width:680px;height:240px" viewBox="0 0 760 250" preserveAspectRatio="none">
+      <defs><linearGradient id="dk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ececf1"/></linearGradient>
+      <linearGradient id="dk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--acc) 26%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--acc) 10%,#fff)"/></linearGradient></defs>
+      <path d="M90 0H700L760 92H20Z" fill="url(#dk1)"/><path d="M20 92H760V236H20Z" fill="url(#dk2)"/><path d="M20 92H760" stroke="#fff" stroke-width="4"/></svg>`;
+    const fob = `<svg class="fob" style="left:1330px;top:470px;width:300px;height:180px;transform:rotate(-8deg)" viewBox="0 0 250 150">
+      <circle cx="40" cy="60" r="30" fill="none" stroke="#b7b7c2" stroke-width="9"/>
+      <path d="M150 64h86l8 8-8 8h-16l-6 6-6-6h-10l-6 6-6-6h-36z" fill="#c9c9d2"/>
+      <rect x="58" y="22" width="104" height="96" rx="34" fill="#26262b"/><rect x="58" y="22" width="104" height="96" rx="34" fill="none" stroke="#3e3e46" stroke-width="3"/>
+      <circle cx="94" cy="54" r="11" style="fill:var(--acc)"/><circle cx="128" cy="54" r="11" fill="#4a4a54"/><rect x="88" y="80" width="46" height="12" rx="6" fill="#4a4a54"/></svg>`;
+    return {w: 800, col: textCol(t, ['car', 'box']),
+      art: scene(o, desk + card('plastic', 1160, 598, 380, -14, {rx: 58, ry: 0}) + fob, tileAt('car', 1262, 236, 190, -6, 1))};
+  },
+  // 15 · СБП (только RU): экран оплаты на телефоне, стрелка к балансу в долларах
+  sbp(){
+    const t = T.sbp, o = ringFit();
+    const dg = n => `<span class="dg">${'<i></i>'.repeat(n)}</span>`;
+    const scr = `<div class="lk" style="background:#fff;box-shadow:0 0 0 18px color-mix(in srgb,var(--acc) 14%,transparent),0 26px 40px -16px rgba(30,30,60,.3)"><img src="icons/sbp.png" style="width:110px;height:110px" alt=""></div>
+      <div class="ln" style="position:absolute;left:96px;right:96px;top:384px;height:18px;background:#3a3a42"></div>
+      <div class="fld" style="top:440px">${dg(3)}${dg(3)}<b style="margin-left:auto;font-size:44px;font-weight:700">₽</b></div>
+      <div class="kb"><div class="key ico">${ico('arrowR')}</div></div>`;
+    return {w: 800, col: textCol(t, ['zap', 'repeat']),
+      art: scene(o, phoneBox(1180, 462, scr),
+        `<div class="toast up" style="left:1250px;top:150px"><span class="dot">${ico('arrowUp')}</span><span class="am">250.00 $</span></div>`)};
+  },
+  // 16 · сколько нужно: шкала баланса с отметкой «хватает на карту» (без цен)
+  howmuch(){
+    const t = T.howmuch, o = ringFit();
+    const m = `<div class="meter" style="left:990px;top:262px;width:540px;height:410px;transform:${TILT(-4, -10, 4)}"><div class="lb">${esc(T.balance)}</div><div class="big"></div>
+      <div class="trk"><div class="fil"></div><div class="mk"></div><div class="tip">${ico('card')}<span>${esc(t.mark)}</span></div></div>
+      <div class="sm"><i style="width:34%"></i><i style="width:22%"></i></div></div>`;
+    return {w: 800, col: textCol(t, ['card', 'cart']),
+      art: scene(o, card(MAIN, 1470, 210, 300, 8) + m, badge('plus', 930, 600, 126))};
+  },
+  // 18 · eSIM: телефон с чипом eSIM и глобусом
+  esim(){
+    const t = T.esim, o = ringFit();
+    const scr = `<div class="chipsim"><i></i></div>
+      <div class="ln" style="position:absolute;left:80px;right:80px;top:500px;height:18px;background:#3a3a42"></div>
+      <div class="ln" style="position:absolute;left:110px;right:110px;top:540px"></div>
+      <div class="kb"><div class="key ico">${ico('globe')}</div></div>`;
+    return {w: 800, col: textCol(t, ['wallet', 'check']),
+      art: scene(o, phoneBox(1280, 462, scr), badge('globe', 1450, 140, 150) + badge('wallet', 950, 560, 128))};
+  },
+  // 19 · баланс в долларах: счёт и ценники
+  usd(){
+    const t = T.usd, o = ringFit();
+    const rw = k => `<div class="rw"><span class="plate">${ico(k)}</span><i></i><em></em></div>`;
+    const pan = `<div class="bpan" style="left:1000px;top:250px;width:520px;transform:${TILT(-5, -12, 6)}"><span>${esc(T.balance)}</span><b>250.00 $</b>${rw('music')}${rw('play')}</div>`;
+    return {w: 800, col: textCol(t, ['dollar', 'eye']),
+      art: scene(o, pan, ptag('dollar', 1420, 140, 14, 1) + ptag('dollar', 946, 640, -10, 1) + ptag('dollar', 1460, 660, 8, 1))};
+  },
+  // 20 · оплата по QR (только RU): телефон сканирует QR на кассе
+  qr(){
+    const t = T.qr, o = ringFit();
+    const stand = `<div class="qrs" style="left:1340px;top:200px;width:300px;transform:${TILT(6, -10, 4)}"><div class="qh"><b>${ico('qr')}</b><i></i></div>${qrSvg().replace('class="q"', '')}</div>`;
+    const fr = `<svg class="fr" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M4 22V10a6 6 0 0 1 6-6h12M78 4h12a6 6 0 0 1 6 6v12M96 78v12a6 6 0 0 1-6 6H78M22 96H10a6 6 0 0 1-6-6V78"/></svg>`;
+    const scr = `<div class="cam">${qrSvg()}${fr}</div>`;
+    return {w: 800, col: textCol(t, ['wallet']),
+      art: scene(o, stand + phoneBox(1110, 480, scr, 320, 640, -8))};
+  },
+  // 21 · покупки за рубежом: корзина и значки разных валют
+  abroad(){
+    const t = T.abroad, o = ringFit();
+    const cur = (g, x, y, d, acc) => `<div class="cur${acc ? ' acc' : ''}" style="left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;font-size:${d * .46}px">${g}</div>`;
+    return {w: 800, col: textCol(t, ['globe', 'dollar']),
+      art: scene(o, tileAt('cart', 1262, 452, 290, -6, 1),
+        cur('€', 990, 230, 140) + cur('£', 1510, 210, 124) + cur('¥', 1530, 660, 132) + cur('$', 1000, 680, 150, 1) + cur('₺', 1262, 150, 96))};
+  },
+  back(){
+    const t = T.back, o = ringFit();
+    // монеты способов пополнения — стопкой перед кольцом, рядом плашка «Карта активна»
+    const ms = METHODS.slice(0, 3), d = 96, step = 76, x0 = 996, y0 = 646;
+    return {
+      w: 760,
+      col: pill(t.pill) + `<h1>${headline(t.h)}</h1>` + methodChips(),
+      art: scene(o, card('travel', 1278, 420, 540, -8),
+        ms.map((m, i) => coin(m, x0 + i * step, y0, d)).join('')
+        + `<div class="live" style="left:${x0 + (ms.length - 1) * step + d / 2 + 22}px;top:${y0 - 50}px"><i></i>${esc(t.live)}</div>`)
+    };
+  }
+};
+
+const cv = document.getElementById('cv');
+for (const [k, v] of Object.entries(B.vars)) cv.style.setProperty('--' + k, v);
+// ?m=1 — гифка над описанием бота: Telegram проигрывает там только 320×180 (Ник 15.11), в таком
+// размере читается один заголовок — плашка и пункты убираются, заголовок крупнее
+const MINI = Q.get('m') === '1';
+if (MINI && T.intro) T.intro.forEach(t => { if (t.hm) t.h = t.hm; });   // без плашки — заголовок со словом «карта»
+cv.className = 'cv f-' + F + (MINI ? ' mini' : '');
+const fr = FRAMES[F]();
+cv.innerHTML = `<div class="bg"></div>${fr.art}` + (fr.raw ? fr.col : `<div class="col" style="width:${fr.w}px">${fr.col}</div>`);
+
+// подгонка заголовка: не больше трёх строк, колонка влезает по высоте, слово не вылезает
+async function fit(){
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  shrink();
+  const h1 = cv.querySelector('h1'), col = cv.querySelector('.col');
+  if (h1) {
+  const maxW = fr.raw ? 860 : (fr.hw || fr.w);
+  h1.style.maxWidth = maxW + 'px';
+  for (let s = MINI ? 176 : (fr.max || 132); s >= 60; s -= 2) {
+    h1.style.fontSize = s + 'px';
+    const lh = parseFloat(getComputedStyle(h1).lineHeight) || s * 1.02;   // у тайского строка выше
+    const lines = Math.round(h1.getBoundingClientRect().height / lh);
+    const wide = [...h1.querySelectorAll('.hl')].some(e => e.getBoundingClientRect().right > h1.getBoundingClientRect().left + maxW + 2) || h1.scrollWidth > maxW + 2;
+    const pans = cv.querySelector('.panels');
+    const tall = col ? col.getBoundingClientRect().height > 916 - (fr.room || 120)
+                     : pans ? h1.getBoundingClientRect().bottom > pans.getBoundingClientRect().top - 48 : false;
+    if (lines <= 3 && !wide && !tall) break;
+  }
+  }
+  // Проверка: ничто из сцены не вылезает за кадр (Ник 15.11: кольцо резалось правым краем).
+  const M = 16, out = [];
+  // длинная плашка покупки на других языках («Suscripción −9.99 $») сдвигается влево, а не за край;
+  // дальше 900 не уходит — там колонка текста, наезд поймает проверка ниже
+  cv.querySelectorAll('.toast').forEach(t => {
+    const r = t.getBoundingClientRect(), over = r.right - (1700 - M - 24);
+    if (over > 0) t.style.left = Math.max(900, r.left - over) + 'px';
+  });
+  // тайский шрифт должен загрузиться сам, а не подмениться системным (на сервере его может не быть)
+  if (L === 'th' && /[\u0E00-\u0E7F]/.test(cv.textContent) && ![...document.fonts].some(f => f.unicodeRange.includes('E01') && f.status === 'loaded'))
+    out.push('нет тайского шрифта');
+  const edge = (name, r, pad) => {
+    if (!r.width && !r.height) return;              // скрытое (плашки и пункты в ?m=1) не проверяем
+    const x0 = r.left - pad, y0 = r.top - pad, x1 = r.right + pad, y1 = r.bottom + pad;
+    if (x0 < M || y0 < M || x1 > 1700 - M || y1 > 916 - M)
+      out.push(name + ' ' + [x0, y0, x1, y1].map(Math.round).join(','));
+  };
+  cv.querySelectorAll('.halo,.card,.badge,.coin,.nc,.shield,.toast,.live,.doc,.finder,.spark,.pan,.note,.pill,.cta,.chip,.phone,.tap,.paper,.tile,.ptag,.door,.pos,.globe,.idoc,.node,.pflag,.desk,.fob,.meter,.qrs,.cur,.bpan,.arrw')
+    .forEach(e => edge(e.className.baseVal !== undefined ? e.className.baseVal : e.className, e.getBoundingClientRect(), 0));
+  // у кольца — точные крайние точки повёрнутого эллипса, а не рамка вокруг него
+  cv.querySelectorAll('svg.orbit').forEach(e => {
+    const [x, y, rx, ry, rot] = e.dataset.o.split(',').map(Number), a = rot * Math.PI / 180;
+    const hw = Math.hypot(rx * Math.cos(a), ry * Math.sin(a)), hh = Math.hypot(rx * Math.sin(a), ry * Math.cos(a));
+    edge('orbit', {left: x - hw, right: x + hw, top: y - hh, bottom: y + hh}, RPAD);
+  });
+  // текст левой колонки не заходит на картинку справа
+  if (col) {
+    const lim = col.getBoundingClientRect().left + fr.w + 2;
+    col.querySelectorAll('.pill,.chip,.steps li,.tips li,.cta,h1').forEach(e => {
+      const r = e.getBoundingClientRect();
+      if (r.right > lim || (e.tagName !== 'H1' && e.scrollWidth > e.clientWidth + 1)) out.push('шире колонки: ' + e.textContent.trim().slice(0, 30) + ' ' + Math.round(r.right) + '>' + Math.round(lim));
+    });
+  }
+  if (col) {
+    const art = [...cv.querySelectorAll('.shield,.badge,.toast,.doc,.coin,.live,.finder,.card,.phone,.paper,.tile,.ptag,.door,.pos,.globe,.idoc,.node,.pflag,.meter,.qrs,.cur,.bpan')]
+      .filter(e => !e.closest('.pan')).map(e => e.getBoundingClientRect());
+    col.querySelectorAll('h1,.pill,.chip,.steps li,.tips li,.cta').forEach(e => {
+      const rg = document.createRange(); rg.selectNodeContents(e);
+      const rs = e.matches('h1,.steps li,.tips li') ? [...rg.getClientRects()] : [e.getBoundingClientRect()];
+      rs.forEach(t => art.forEach(a => {
+        if (t.width && t.right > a.left + 4 && t.left < a.right - 4 && t.bottom > a.top + 4 && t.top < a.bottom - 4)
+          out.push('текст на картинке: ' + e.textContent.trim().slice(0, 30));
+      }));
+    });
+  }
+  const pans = cv.querySelector('.panels');
+  if (pans && h1 && h1.getBoundingClientRect().bottom > pans.getBoundingClientRect().top - 40)
+    out.push('заголовок на карточках: ' + Math.round(h1.getBoundingClientRect().bottom) + '>' + Math.round(pans.getBoundingClientRect().top - 40));
+  document.body.dataset.bounds = JSON.stringify([...new Set(out)]);
+  document.body.dataset.ready = '1';
+}
+// длинные слова других языков: пункт или название карты ужимается, пока не влезет
+function shrink(){
+  const col = cv.querySelector('.col'), lim = col ? col.getBoundingClientRect().left + fr.w : 0;
+  cv.querySelectorAll('.pan .nm').forEach(e => {
+    let fs = parseFloat(getComputedStyle(e).fontSize);
+    while (e.scrollWidth > e.clientWidth + 1 && fs > 26) e.style.fontSize = (fs -= 1) + 'px';
+  });
+  cv.querySelectorAll('.phone .key span').forEach(e => {
+    const k = e.parentNode; let fs = parseFloat(getComputedStyle(k).fontSize);
+    while (k.scrollWidth > k.clientWidth + 1 && fs > 20) k.style.fontSize = (fs -= 1) + 'px';
+  });
+  if (col) col.querySelectorAll('.pill,.chip,.steps li,.tips li,.cta').forEach(e => {
+    let fs = parseFloat(getComputedStyle(e).fontSize);
+    while ((e.getBoundingClientRect().right > lim || e.scrollWidth > e.clientWidth + 1) && fs > 26) e.style.fontSize = (fs -= 1) + 'px';
+  });
+}
+fit();
+</script>
+</body></html>
